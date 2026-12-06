@@ -253,7 +253,7 @@ class PeminjamanController extends Controller
 
         try {
             // 3. Get Snap Token from Midtrans
-            $snapToken = \Midtrans\Snap::getSnapToken($params);
+            $snapToken = app(\App\Services\Midtrans\SnapClient::class)->getSnapToken($params);
 
             // 4. Save the token so the frontend can use it
             $booking->update(['snap_token' => $snapToken]);

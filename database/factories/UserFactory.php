@@ -18,28 +18,37 @@ class UserFactory extends Factory
     protected static ?string $password;
 
     /**
-     * Define the model's default state.
+     * Define the model's default state (sesuai kolom tabel `user`).
      *
      * @return array<string, mixed>
      */
     public function definition(): array
     {
         return [
-            'name' => fake()->name(),
+            'nama_user' => fake()->name(),
+            'username' => Str::lower(Str::random(12)),
             'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
+            'admin_role' => 'none',
+            'user_role' => 'user',
+            'verification_status' => 'not_requested',
             'remember_token' => Str::random(10),
         ];
     }
 
     /**
-     * Indicate that the model's email address should be unverified.
+     * Admin JCC (menyetujui/menolak pemesanan).
      */
-    public function unverified(): static
+    public function adminJcc(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
-        ]);
+        return $this->state(fn (array $attributes) => ['admin_role' => 'admin_JCC']);
+    }
+
+    /**
+     * Admin Disporabudpar (mengunggah surat peminjaman).
+     */
+    public function adminDispora(): static
+    {
+        return $this->state(fn (array $attributes) => ['admin_role' => 'admin_Disporabudpar']);
     }
 }
