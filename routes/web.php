@@ -17,7 +17,7 @@ use App\Http\Controllers\AdminPeminjamanController;
 // ==========================================
 Route::get('/jelajahi', [PeminjamanController::class, 'index'])->name('jelajahi');
 Route::get('/karya', [KaryaController::class, 'publicIndex'])->name('karya.public'); // New Public Karya Showcase
-Route::post('/midtrans/callback', [PeminjamanController::class, 'callback'])->name('midtrans.callback');
+Route::post('/midtrans/callback', [PeminjamanController::class, 'callback'])->middleware('payment.enabled:503')->name('midtrans.callback');
 
 Route::get('/', function () {
     return view('home');
@@ -99,7 +99,7 @@ Route::middleware('auth')->group(function () {
     });
 
     // 6. Peminjaman (User)
-    Route::post('/peminjaman/{id}/pay', [PeminjamanController::class, 'pay'])->name('peminjaman.pay');
+    Route::post('/peminjaman/{id}/pay', [PeminjamanController::class, 'pay'])->middleware('payment.enabled')->name('peminjaman.pay');
     Route::get('/konfirmasi/{id_ruangan}', [PeminjamanController::class, 'create'])->name('konfirmasi');
     Route::post('/peminjaman', [PeminjamanController::class, 'store'])->name('peminjaman.store');
     Route::get('/api/ruangan/{id}/availability', [PeminjamanController::class, 'getAvailability'])->name('api.ruangan.availability');

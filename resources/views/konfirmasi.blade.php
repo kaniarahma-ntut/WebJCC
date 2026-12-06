@@ -90,7 +90,7 @@
                                 <h4 class="font-headline font-bold text-base text-charcoal">{{ $ruangan->nama_ruangan }}</h4>
                                 <p class="text-xs text-secondary">Kapasitas {{ $ruangan->kapasitas_ruangan }} orang • {{ $ruangan->luas_ruangan }} m²</p>
                                 <p class="text-sm font-bold text-merah-jcc">
-                                    Rp {{ number_format($ruangan->tarif_sewa_ruangan, 0, ',', '.') }}/hari
+                                    <x-harga :amount="$ruangan->tarif_sewa_ruangan" suffix="/hari" />
                                 </p>
                             </div>
                         </div>
@@ -184,7 +184,7 @@
                                             <div>
                                                 <h4 class="font-headline font-bold text-sm text-charcoal">{{ $barang->nama_barang }}</h4>
                                                 <p class="font-body text-xs text-secondary">
-                                                    {{ $barang->jenis_barang }} • Rp {{ number_format($barang->harga_sewa, 0, ',', '.') }}/hari
+                                                    {{ $barang->jenis_barang }} • <x-harga :amount="$barang->harga_sewa" suffix="/hari" :label="false" />
                                                 </p>
                                             </div>
                                         </div>
@@ -365,9 +365,13 @@
                     <div class="flex justify-between items-end pt-1">
                         <div>
                             <span class="text-[10px] uppercase font-bold text-secondary tracking-wider block">Total Biaya</span>
-                            <span class="text-[10px] text-secondary/70">*Estimasi, belum termasuk pajak</span>
+                            @if (\App\Support\Payment::enabled())
+                                <span class="text-[10px] text-secondary/70">*Estimasi, belum termasuk pajak</span>
+                            @else
+                                <span class="inline-block mt-1 text-[10px] font-headline font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700">{{ \App\Support\Payment::freeLabel() }}</span>
+                            @endif
                         </div>
-                        <p id="summary-total" class="font-headline font-extrabold text-2xl text-merah-jcc">Rp 0</p>
+                        <p id="summary-total" class="font-headline font-extrabold text-2xl text-merah-jcc{{ \App\Support\Payment::enabled() ? '' : ' line-through opacity-50' }}">Rp 0</p>
                     </div>
                 </div>
             </div>
@@ -377,6 +381,7 @@
 
     <script>
         // SERVER-INJECTED DATA
+        const paymentEnabled = @json(\App\Support\Payment::enabled());
         const roomPricePerDay = {{ (int) $ruangan->tarif_sewa_ruangan }};
         const barangData = {
             @foreach($barangs as $barang)
@@ -511,7 +516,7 @@
                         <div>
                             <h5 class="font-headline font-bold text-xs text-charcoal">${row.dataset.display}</h5>
                             <p class="font-body text-[10px] text-secondary">
-                                ${row.dataset.jenisDisplay} • Rp ${Number(row.dataset.price).toLocaleString('id-ID')}/hari
+                                ${row.dataset.jenisDisplay} • <span class="${paymentEnabled ? '' : 'line-through opacity-50'}">Rp ${Number(row.dataset.price).toLocaleString('id-ID')}/hari</span>
                             </p>
                         </div>
                     </div>

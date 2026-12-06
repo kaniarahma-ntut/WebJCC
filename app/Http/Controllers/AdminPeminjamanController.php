@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\PeminjamanRuang;
+use App\Support\Payment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -85,8 +86,15 @@ class AdminPeminjamanController extends Controller
             'catatan_admin'     => $request->catatan_admin,
         ];
 
-        if ($request->status_peminjaman === 'approved' && !$booking->batas_pembayaran) {
-            $updateData['batas_pembayaran'] = now()->addHours(6); // <--- 6 Hour Timer
+        if ($request->status_peminjaman === 'approved') {
+            if (!Payment::enabled()) {
+                // Mode gratis: langsung terkonfirmasi, tanpa batas waktu bayar.
+                if ($booking->status_pembayaran !== 'completed') {
+                    $updateData['status_pembayaran'] = 'waived';
+                }
+            } elseif (!$booking->batas_pembayaran) {
+                $updateData['batas_pembayaran'] = now()->addHours(6); // <--- 6 Hour Timer
+            }
         }
 
         $booking->update($updateData);

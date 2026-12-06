@@ -12,7 +12,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->alias([
+            'payment.enabled' => \App\Http\Middleware\EnsurePaymentEnabled::class,
+        ]);
     })
 
     ->withMiddleware(function (Middleware $middleware) {

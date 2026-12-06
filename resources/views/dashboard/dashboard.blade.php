@@ -416,7 +416,7 @@
             </div>
 
             <!-- 2. QUICK STATS -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+            <div class="grid grid-cols-2 {{ \App\Support\Payment::enabled() ? 'lg:grid-cols-4' : 'lg:grid-cols-3' }} gap-3 md:gap-4">
 
                 <div
                     class="reveal reveal-delay-1 card-hover bg-white border border-charcoal/10 rounded-[24px] p-4 md:p-5 shadow-sm group cursor-default">
@@ -452,6 +452,7 @@
                         class="text-[10px] md:text-[11px] font-bold text-secondary uppercase tracking-wider">Selesai</span>
                 </div>
 
+                @if (\App\Support\Payment::enabled())
                 <div
                     class="reveal reveal-delay-3 card-hover bg-white border border-charcoal/10 rounded-[24px] p-4 md:p-5 shadow-sm group cursor-default">
                     <div class="flex items-start justify-between">
@@ -468,6 +469,7 @@
                     <span class="text-[10px] md:text-[11px] font-bold text-secondary uppercase tracking-wider">Menunggu
                         Bayar</span>
                 </div>
+                @endif
 
                 <div
                     class="reveal reveal-delay-4 card-hover bg-white border border-charcoal/10 rounded-[24px] p-4 md:p-5 shadow-sm group cursor-default">

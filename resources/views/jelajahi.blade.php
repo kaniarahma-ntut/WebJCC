@@ -73,7 +73,7 @@
                         </div>
 
                         <p class="font-headline font-extrabold text-merah-jcc text-sm mt-1">
-                            Rp {{ number_format($ruangan->tarif_sewa_ruangan, 0, ',', '.') }}
+                            <x-harga :amount="$ruangan->tarif_sewa_ruangan" />
                             <span class="text-[11px] text-secondary font-normal">/hari</span>
                         </p>
                     </div>
@@ -156,6 +156,9 @@
     <!-- JavaScript Interaktivitas Kartu & Sticky Confirm Detail -->
     <script>
     document.addEventListener('DOMContentLoaded', () => {
+        const paymentEnabled = @json(\App\Support\Payment::enabled());
+        const freeLabel = @json(\App\Support\Payment::freeLabel());
+
         // Real data from database
         const rooms = {
             @foreach($ruangans as $ruangan)
@@ -204,8 +207,15 @@
             detailDesc.textContent = data.desc;
             detailCapacity.textContent = data.capacity;
             detailArea.textContent = data.area;
-            detailPrice.innerHTML = 'Rp ' + Number(data.price).toLocaleString('id-ID') 
-                                + '<span class="text-xs font-normal text-broken-white/60">/hari</span>';
+            const priceText = 'Rp ' + Number(data.price).toLocaleString('id-ID');
+            const perDay = '<span class="text-xs font-normal text-broken-white/60">/hari</span>';
+            if (paymentEnabled) {
+                detailPrice.innerHTML = priceText + perDay;
+            } else {
+                detailPrice.innerHTML = '<span class="line-through opacity-50">' + priceText + '</span>' + perDay
+                    + ' <span class="inline-block align-middle text-[10px] font-headline font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300"></span>';
+                detailPrice.lastElementChild.textContent = freeLabel;
+            }
 
             // Update Konfirmasi button link
             if (btnKonfirmasi) {

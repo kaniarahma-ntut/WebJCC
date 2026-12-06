@@ -15,6 +15,10 @@
         $itemsTotal = $items->sum(fn($d) => $d->peminjamanBarang?->barang?->harga_sewa ?? 0);
         $roomTotal = $booking->ruangan?->tarif_sewa_ruangan ?? 0;
         $grandTotal = $roomTotal + $itemsTotal;
+
+        // Reservasi gratis: sudah dibebaskan, atau pembayaran nonaktif dan belum pernah lunas.
+        $isFree = $booking->status_pembayaran === 'waived'
+            || (! \App\Support\Payment::enabled() && $booking->status_pembayaran !== 'completed');
     @endphp
 
     <div class="max-w-6xl mx-auto space-y-6 md:space-y-8 pb-12 w-full">
@@ -128,21 +132,21 @@
                     <div class="space-y-2 text-xs">
                         <div class="flex justify-between">
                             <span class="text-secondary">{{ $booking->ruangan->nama_ruangan ?? '-' }}</span>
-                            <span class="font-headline font-bold text-charcoal">Rp {{ number_format($roomTotal, 0, ',', '.') }}</span>
+                            <x-harga :amount="$roomTotal" :free="$isFree" :label="false" class="font-headline font-bold text-charcoal" />
                         </div>
                         @foreach ($items as $detail)
                             @php $item = $detail->peminjamanBarang?->barang; @endphp
                             @if ($item)
                                 <div class="flex justify-between">
                                     <span class="text-secondary">{{ $item->nama_barang }}</span>
-                                    <span class="font-headline font-bold text-charcoal">Rp {{ number_format($item->harga_sewa, 0, ',', '.') }}</span>
+                                    <x-harga :amount="$item->harga_sewa" :free="$isFree" :label="false" class="font-headline font-bold text-charcoal" />
                                 </div>
                             @endif
                         @endforeach
                     </div>
                     <div class="mt-4 pt-4 border-t border-charcoal/10 flex justify-between items-center">
                         <span class="font-headline font-bold text-sm text-charcoal">Total</span>
-                        <span class="font-headline font-extrabold text-xl text-merah-jcc">Rp {{ number_format($grandTotal, 0, ',', '.') }}</span>
+                        <x-harga :amount="$grandTotal" :free="$isFree" class="font-headline font-extrabold text-xl text-merah-jcc justify-end" />
                     </div>
                 </div>
             </div>
@@ -195,14 +199,16 @@
                         <p class="text-xs text-secondary mb-5">
                             @if($booking->status_peminjaman !== 'approved')
                                 Pemesanan belum di-ACC oleh Admin JCC.
-                            @elseif($booking->status_pembayaran !== 'completed')
+                            @elseif(!\App\Support\Payment::isSettled($booking->status_pembayaran))
                                 Menunggu pembayaran dari pemesan sebelum surat dapat diunggah.
+                            @elseif($booking->status_pembayaran === 'waived')
+                                Reservasi gratis (pembayaran dibebaskan). Silakan unggah surat peminjaman resmi.
                             @else
                                 Pembayaran lunas. Silakan unggah surat peminjaman resmi.
                             @endif
                         </p>
 
-                        @if ($booking->status_peminjaman === 'approved' && $booking->status_pembayaran === 'completed')
+                        @if ($booking->status_peminjaman === 'approved' && \App\Support\Payment::isSettled($booking->status_pembayaran))
                             <form action="{{ route('admin.peminjaman.uploadSurat', $booking->id_peminjaman_ruangan) }}" method="POST" enctype="multipart/form-data">
                                 @csrf
                                 <div class="border-2 border-dashed border-charcoal/15 rounded-2xl p-6 text-center hover:border-merah-jcc/40 hover:bg-merah-jcc/5 transition-all">

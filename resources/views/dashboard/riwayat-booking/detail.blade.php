@@ -1,8 +1,10 @@
 @extends('dashboard.layouts.app')
 
+@if (\App\Support\Payment::enabled())
 <script type="text/javascript"
     src="https://app.sandbox.midtrans.com/snap/snap.js"
     data-client-key="{{ config('services.midtrans.client_key') }}"></script>
+@endif
 
 @section('title', 'Detail Booking - JCC')
 
@@ -42,8 +44,16 @@
             'pending'   => ['label' => 'Belum Dibayar', 'bg' => 'bg-amber-500/10', 'text' => 'text-amber-600', 'icon' => 'schedule'],
             'completed' => ['label' => 'Lunas',         'bg' => 'bg-emerald-500/10', 'text' => 'text-emerald-600', 'icon' => 'check_circle'],
             'failed'    => ['label' => 'Gagal',         'bg' => 'bg-red-500/10', 'text' => 'text-red-600', 'icon' => 'cancel'],
+            'waived'    => ['label' => 'Gratis',        'bg' => 'bg-emerald-500/10', 'text' => 'text-emerald-600', 'icon' => 'redeem'],
         ];
-        $payment = $paymentMap[$booking->status_pembayaran] ?? $paymentMap['pending'];
+
+        // Reservasi gratis: sudah dibebaskan, atau pembayaran nonaktif dan belum pernah lunas.
+        $isFree = $booking->status_pembayaran === 'waived'
+            || (! \App\Support\Payment::enabled() && $booking->status_pembayaran !== 'completed');
+
+        $payment = $isFree
+            ? array_merge($paymentMap['waived'], ['label' => \App\Support\Payment::freeLabel()])
+            : ($paymentMap[$booking->status_pembayaran] ?? $paymentMap['pending']);
 
         // Duration
         $durationHours = $booking->start_time && $booking->end_time
@@ -322,11 +332,11 @@
                                     {{ $booking->ruangan?->nama_ruangan ?? '-' }}
                                 </p>
                                 <p class="text-secondary text-[10px] mt-0.5">
-                                    1 hari × Rp {{ number_format($roomTotal, 0, ',', '.') }}
+                                    1 hari × <x-harga :amount="$roomTotal" :free="$isFree" :label="false" />
                                 </p>
                             </div>
                             <p class="font-headline font-bold text-charcoal">
-                                Rp {{ number_format($roomTotal, 0, ',', '.') }}
+                                <x-harga :amount="$roomTotal" :free="$isFree" :label="false" />
                             </p>
                         </div>
 
@@ -338,11 +348,11 @@
                                     <div>
                                         <p class="font-headline font-bold text-charcoal">{{ $item->nama_barang }}</p>
                                         <p class="text-secondary text-[10px] mt-0.5">
-                                            1 hari × Rp {{ number_format($item->harga_sewa, 0, ',', '.') }}
+                                            1 hari × <x-harga :amount="$item->harga_sewa" :free="$isFree" :label="false" />
                                         </p>
                                     </div>
                                     <p class="font-headline font-bold text-charcoal">
-                                        Rp {{ number_format($item->harga_sewa, 0, ',', '.') }}
+                                        <x-harga :amount="$item->harga_sewa" :free="$isFree" :label="false" />
                                     </p>
                                 </div>
                             @endif
@@ -352,9 +362,9 @@
                     <div class="pt-2">
                         <p class="text-[9px] font-bold text-secondary/60 uppercase tracking-widest mb-1">Total</p>
                         <h4 class="font-headline font-extrabold text-3xl text-merah-jcc">
-                            Rp {{ number_format($grandTotal, 0, ',', '.') }}
+                            <x-harga :amount="$grandTotal" :free="$isFree" />
                         </h4>
-                        @if ($booking->status_peminjaman === 'approved' && $booking->status_pembayaran === 'pending')
+                        @if (\App\Support\Payment::enabled() && $booking->status_peminjaman === 'approved' && $booking->status_pembayaran === 'pending')
                             @php
                                 $isExpired = $booking->batas_pembayaran && now()->greaterThan($booking->batas_pembayaran);
                                 // Check if the person viewing this is an Admin
