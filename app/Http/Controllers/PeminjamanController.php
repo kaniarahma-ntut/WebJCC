@@ -50,14 +50,18 @@ class PeminjamanController extends Controller
             'barang_ids'         => 'nullable|array',
             'barang_ids.*'       => 'exists:barang,id_barang',
             'file_pendukung'     => 'required|file|mimes:pdf,doc,docx|max:5120',
-
-
+            // Khusus acara publik (tampil di /event).
+            'poster_event'       => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'deskripsi_event'    => 'nullable|string|max:1000',
+        ], [
+            'poster_event.image' => 'Poster acara harus berupa gambar.',
+            'poster_event.mimes' => 'Format poster harus JPG, PNG, atau WEBP.',
+            'poster_event.max'   => 'Ukuran poster maksimal 2 MB.',
+            'deskripsi_event.max' => 'Deskripsi acara maksimal 1000 karakter.',
         ]);
 
-        $filePath = null;
-        if ($request->hasFile('file_pendukung')) {
-            $filePath = $request->file('file_pendukung')->store('file-pendukung', 'public');
-        }
+        // Poster & deskripsi hanya relevan untuk acara publik.
+        $isPublic = $validated['status_event'] === 'public';
 
         // 2. Fetch the room FIRST
         $ruangan = Ruangan::findOrFail($validated['ruangan_id_ruangan']);
@@ -93,11 +97,21 @@ class PeminjamanController extends Controller
             }
         }
 
+        // File baru disimpan setelah semua pengecekan lolos, agar tidak ada file yatim saat jadwal bentrok.
+        $filePath = $request->hasFile('file_pendukung')
+            ? $request->file('file_pendukung')->store('file-pendukung', 'public')
+            : null;
+        $posterPath = $isPublic && $request->hasFile('poster_event')
+            ? $request->file('poster_event')->store('poster-event', 'public')
+            : null;
+
         // 4. Save the room booking
         $booking = PeminjamanRuang::create([
             'nama_event'          => $validated['nama_event'],
             'status_event'        => $validated['status_event'],
             'link'                => $validated['link'] ?? null,
+            'poster_event'        => $posterPath,
+            'deskripsi_event'     => $isPublic ? ($validated['deskripsi_event'] ?? null) : null,
             'kapasitas'           => $validated['kapasitas'],
             'noHP_CP'             => $validated['noHP_CP'],
             'start_time'          => $start,

@@ -218,7 +218,14 @@
                     <a href="/artikel" class="hover:text-merah-jcc transition-colors">Artikel</a>
                     <a href="/jelajahi" class="hover:text-merah-jcc transition-colors">Jelajahi</a>
                     <a href="/event" class="hover:text-merah-jcc transition-colors">Event</a>
+                    <a href="/tentang#faq" class="hover:text-merah-jcc transition-colors">FAQ</a>
                 </nav>
+
+                <a href="{{ \App\Support\Kontak::whatsappUrl() }}" target="_blank" rel="noopener"
+                    class="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-white px-5 py-2.5 rounded-full font-headline font-bold text-xs transition-colors shadow-lg">
+                    <span class="material-symbols-outlined text-base">chat</span>
+                    WhatsApp {{ config('jcc.whatsapp_nama') }} · {{ \App\Support\Kontak::whatsappLabel() }}
+                </a>
 
                 <div class="flex items-center gap-2.5 pt-2">
                     <span

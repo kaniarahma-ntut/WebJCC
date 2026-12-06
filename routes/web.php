@@ -13,6 +13,8 @@ use App\Http\Controllers\BarangController;
 use App\Http\Controllers\AdminPeminjamanController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\NotifikasiController;
+use App\Http\Controllers\EventController;
+use App\Http\Controllers\TentangController;
 
 // ==========================================
 // PUBLIC ROUTES
@@ -108,8 +110,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 // ==========================================
 // OTHER PUBLIC PAGES
 // ==========================================
-Route::get('/tentang', function () { return view('tentang'); });
-Route::get('/event', function () { return view('event'); });
-Route::get('/event/detail-event', function () { return view('detail-event'); });
+Route::get('/tentang', TentangController::class)->name('tentang');
+Route::get('/event', [EventController::class, 'index'])->name('event.index');
+Route::get('/event/detail-event', fn () => redirect()->route('event.index', status: 301)); // URL lama (halaman dummy)
+Route::get('/event/{id}', [EventController::class, 'show'])->whereNumber('id')->name('event.show');
 
 require __DIR__ . '/auth.php';

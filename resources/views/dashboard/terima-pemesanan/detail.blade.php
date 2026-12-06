@@ -120,6 +120,25 @@
                             <p class="text-[9px] font-bold text-secondary/60 uppercase tracking-widest mb-0.5">Kegiatan</p>
                             <p class="font-headline font-bold text-base text-charcoal">{{ $booking->nama_event }}</p>
                             <p class="text-xs text-secondary mt-0.5">{{ ucfirst($booking->status_event) }} • {{ $booking->kapasitas }} peserta</p>
+                            @if ($booking->status_event === 'public')
+                                <div class="mt-3 p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-[11px] text-charcoal space-y-2 min-w-0">
+                                    <p class="font-bold flex items-center gap-1.5 text-amber-700">
+                                        <span class="material-symbols-outlined text-sm">campaign</span>
+                                        Acara publik: akan tampil di halaman Event setelah disetujui.
+                                    </p>
+                                    @if ($booking->poster_event)
+                                        <a href="{{ asset('storage/' . $booking->poster_event) }}" target="_blank">
+                                            <img src="{{ asset('storage/' . $booking->poster_event) }}" class="w-40 rounded-xl border border-charcoal/10" alt="Poster acara">
+                                        </a>
+                                    @endif
+                                    <p class="whitespace-pre-line [overflow-wrap:anywhere] text-secondary">{{ $booking->deskripsi_event ?: 'Tanpa deskripsi acara.' }}</p>
+                                    @if ($booking->status_peminjaman === 'approved')
+                                        <a href="{{ route('event.show', $booking->id_peminjaman_ruangan) }}" target="_blank" class="inline-flex items-center gap-1 font-bold text-merah-jcc hover:underline">
+                                            Lihat di halaman Event <span class="material-symbols-outlined text-sm">open_in_new</span>
+                                        </a>
+                                    @endif
+                                </div>
+                            @endif
                         </div>
                     </div>
 

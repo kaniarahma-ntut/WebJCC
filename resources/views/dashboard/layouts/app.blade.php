@@ -413,7 +413,7 @@
                     <span class="material-symbols-outlined text-base">home</span>
                     <span class="sidebar-label">Kembali ke Beranda</span>
                 </a>
-                <a href="https://web.whatsapp.com/#" target="_blank"
+                <a href="{{ \App\Support\Kontak::whatsappUrl('dukungan akun/booking saya.') }}" target="_blank" rel="noopener"
                     class="sidebar-foot-link flex items-center gap-3 px-3 py-2 hover:text-merah-jcc transition-colors">
                     <span class="material-symbols-outlined text-base">help</span>
                     <span class="sidebar-label">Dukungan</span>

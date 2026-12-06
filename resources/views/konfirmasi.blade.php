@@ -230,6 +230,32 @@
                                 placeholder="Link Event (opsional, untuk event publik)"
                                 class="w-full bg-broken-white border border-charcoal/10 rounded-2xl px-5 py-3.5 text-sm text-charcoal focus:outline-none focus:border-merah-jcc transition-all" />
 
+                            <!-- Khusus acara publik: tampil di halaman /event setelah disetujui -->
+                            <div id="public-event-fields" class="hidden space-y-3 bg-broken-white/60 border border-dashed border-merah-jcc/30 rounded-2xl p-4">
+                                <p class="text-[11px] text-secondary flex items-start gap-1.5">
+                                    <span class="material-symbols-outlined text-sm text-merah-jcc">campaign</span>
+                                    Acara publik akan tampil di halaman <strong>Event</strong> setelah disetujui admin. Poster & deskripsi membuatnya lebih menarik (opsional).
+                                </p>
+                                <textarea name="deskripsi_event" id="input-event-desc" rows="3" maxlength="1000"
+                                    placeholder="Deskripsi singkat acara untuk pengunjung (maks. 1000 karakter)"
+                                    class="w-full bg-broken-white border border-charcoal/10 rounded-2xl px-5 py-3.5 text-sm text-charcoal focus:outline-none focus:border-merah-jcc transition-all resize-none">{{ old('deskripsi_event') }}</textarea>
+                                <div>
+                                    <label class="block text-xs font-bold text-charcoal mb-2">Poster Acara</label>
+                                    <input type="file" name="poster_event" accept="image/jpeg,image/png,image/webp"
+                                        class="w-full bg-broken-white border border-charcoal/10 rounded-2xl px-5 py-3 text-sm text-charcoal focus:outline-none focus:border-merah-jcc transition-all file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-merah-jcc/10 file:text-merah-jcc hover:file:bg-merah-jcc/20" />
+                                    <p class="text-[10px] text-secondary mt-1">Format: JPG, PNG, WEBP (Maks. 2MB).</p>
+                                </div>
+                            </div>
+                            <script>
+                                (() => {
+                                    const type = document.getElementById('input-event-type');
+                                    const fields = document.getElementById('public-event-fields');
+                                    const sync = () => fields.classList.toggle('hidden', type.value !== 'public');
+                                    type.addEventListener('change', sync);
+                                    sync();
+                                })();
+                            </script>
+
                             <input type="text" name="kapasitas" id="input-kapasitas" min="1"
                                 placeholder="Perkiraan Jumlah Peserta"
                                 class="w-full bg-broken-white border border-charcoal/10 rounded-2xl px-5 py-3.5 text-sm text-charcoal focus:outline-none focus:border-merah-jcc transition-all" />
