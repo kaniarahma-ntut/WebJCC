@@ -14,13 +14,11 @@ class Karya extends Model
     protected $primaryKey = 'id_karya';
 
     protected $fillable = [
+        'user_id_user',
         'judul_karya',
-        'kategori_karya',
         'deskripsi_karya',
-        'foto_karya_1',
-        'foto_karya_2',
-        'foto_karya_3',
-        'embed_video',
+        'foto_karya',
+        'link_video',
         'views_count',
     ];
 

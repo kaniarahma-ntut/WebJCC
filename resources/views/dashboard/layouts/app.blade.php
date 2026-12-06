@@ -303,15 +303,31 @@
                             @endif
                         </a>
 
-                        <!-- Manajemen Pengguna -->
-                        <a href="/dashboard/manajemen-pengguna"
-                            class="nav-link flex items-center gap-3 px-4 py-3 rounded-2xl transition-all {{ request()->is('dashboard/manajemen-pengguna*') ? 'bg-merah-jcc text-broken-white shadow-lg shadow-merah-jcc/25' : 'text-charcoal/70 hover:bg-charcoal/5 hover:text-merah-jcc' }}">
-                            <span class="material-symbols-outlined text-lg" {!! request()->is('dashboard/manajemen-pengguna*') ? 'style="font-variation-settings: \'FILL\' 1;"' : '' !!}>group</span>
-                            <span class="sidebar-label flex-1">Manajemen Pengguna</span>
-                            @if (request()->is('dashboard/manajemen-pengguna*'))
-                                <span class="sidebar-badge w-1.5 h-1.5 rounded-full bg-broken-white"></span>
-                            @endif
-                        </a>
+                        <!-- Manajemen Pengguna (Dropdown) -->
+                        <div x-data="{ openUser: {{ request()->is('dashboard/manajemen-pengguna*') || request()->is('dashboard/verifikasi-akun*') ? 'true' : 'false' }} }">
+                            <button @click="openUser = !openUser" 
+                                class="nav-link w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl transition-all {{ request()->is('dashboard/manajemen-pengguna*') || request()->is('dashboard/verifikasi-akun*') ? 'bg-merah-jcc text-broken-white shadow-lg shadow-merah-jcc/25' : 'text-charcoal/70 hover:bg-charcoal/5 hover:text-merah-jcc' }}">
+                                <div class="flex items-center gap-3">
+                                    <span class="material-symbols-outlined text-lg" {!! request()->is('dashboard/manajemen-pengguna*') || request()->is('dashboard/verifikasi-akun*') ? 'style="font-variation-settings: \'FILL\' 1;"' : '' !!}>group</span>
+                                    <span class="sidebar-label flex-1 text-left">Manajemen Pengguna</span>
+                                </div>
+                                <span class="material-symbols-outlined text-sm transition-transform duration-200" :class="{'rotate-180': openUser}">expand_more</span>
+                            </button>
+
+                            <!-- Sub-menu -->
+                            <div x-show="openUser" x-collapse class="space-y-1 mt-1 ml-4 pl-4 border-l-2 border-charcoal/10">
+                                <a href="/dashboard/manajemen-pengguna"
+                                    class="flex items-center gap-2 px-3 py-2 rounded-xl transition-all text-[11px] {{ request()->is('dashboard/manajemen-pengguna*') ? 'text-merah-jcc font-bold' : 'text-charcoal/60 hover:text-merah-jcc' }}">
+                                    <span class="material-symbols-outlined text-[14px]">manage_accounts</span>
+                                    Semua Pengguna
+                                </a>
+                                <a href="/dashboard/verifikasi-akun"
+                                    class="flex items-center gap-2 px-3 py-2 rounded-xl transition-all text-[11px] {{ request()->is('dashboard/verifikasi-akun*') ? 'text-merah-jcc font-bold' : 'text-charcoal/60 hover:text-merah-jcc' }}">
+                                    <span class="material-symbols-outlined text-[14px]">verified_user</span>
+                                    Verifikasi Akun
+                                </a>
+                            </div>
+                        </div>
 
                         <!-- Manajemen Booking (Dropdown) -->
                         <div x-data="{ open: {{ request()->is('dashboard/riwayat-booking*') || request()->is('dashboard/terima-pemesanan*') ? 'true' : 'false' }} }">
@@ -339,14 +355,11 @@
                             </div>
                         </div>
 
-                        <!-- Manajemen Artikel -->
-                        <a href="/dashboard/manajemen-artikel"
-                            class="nav-link flex items-center gap-3 px-4 py-3 rounded-2xl transition-all {{ request()->is('dashboard/manajemen-artikel*') ? 'bg-merah-jcc text-broken-white shadow-lg shadow-merah-jcc/25' : 'text-charcoal/70 hover:bg-charcoal/5 hover:text-merah-jcc' }}">
-                            <span class="material-symbols-outlined text-lg" {!! request()->is('dashboard/manajemen-artikel*') ? 'style="font-variation-settings: \'FILL\' 1;"' : '' !!}>article</span>
-                            <span class="sidebar-label flex-1">Manajemen Artikel</span>
-                            @if (request()->is('dashboard/manajemen-artikel*'))
-                                <span class="sidebar-badge w-1.5 h-1.5 rounded-full bg-broken-white"></span>
-                            @endif
+                        <!-- Manajemen Karya (Admin JCC View) -->
+                        <a href="/dashboard/manajemen-karya"
+                            class="nav-link flex items-center gap-3 px-4 py-3 rounded-2xl transition-all {{ request()->is('dashboard/manajemen-karya*') ? 'bg-merah-jcc text-broken-white shadow-lg shadow-merah-jcc/25' : 'text-charcoal/70 hover:bg-charcoal/5 hover:text-merah-jcc' }}">
+                            <span class="material-symbols-outlined text-lg" {!! request()->is('dashboard/manajemen-karya*') ? 'style="font-variation-settings: \'FILL\' 1;"' : '' !!}>palette</span>
+                            <span class="sidebar-label flex-1">Manajemen Karya</span>
                         </a>
 
                         
@@ -362,15 +375,24 @@
                         </a>
                     @else
                         <!-- Riwayat Booking -->
-                        <a href="/dashboard/riwayat-booking"
-                            class="nav-link flex items-center gap-3 px-4 py-3 rounded-2xl transition-all {{ request()->is('dashboard/riwayat-booking*') ? 'bg-merah-jcc text-broken-white shadow-lg shadow-merah-jcc/25' : 'text-charcoal/70 hover:bg-charcoal/5 hover:text-merah-jcc' }}">
-                            <span class="material-symbols-outlined text-lg"
-                                {!! request()->is('dashboard/riwayat-booking*') ? 'style="font-variation-settings: \'FILL\' 1;"' : '' !!}>calendar_month</span>
-                            <span class="sidebar-label flex-1">Riwayat Booking</span>
-                            @if (request()->is('dashboard/riwayat-booking*'))
-                                <span class="sidebar-badge w-1.5 h-1.5 rounded-full bg-broken-white"></span>
+                        <a href="/dashboard/riwayat-booking" ...>...</a>
+
+                        <!-- Manajemen Karya (CEA View) -->
+                        @if (in_array(auth()->user()->user_role, ['talent', 'tenant', 'komunitas']))
+                            @if (auth()->user()->verification_status === 'verified')
+                                <a href="/dashboard/manajemen-karya"
+                                    class="nav-link flex items-center gap-3 px-4 py-3 rounded-2xl transition-all {{ request()->is('dashboard/manajemen-karya*') ? 'bg-merah-jcc text-broken-white shadow-lg shadow-merah-jcc/25' : 'text-charcoal/70 hover:bg-charcoal/5 hover:text-merah-jcc' }}">
+                                    <span class="material-symbols-outlined text-lg" {!! request()->is('dashboard/manajemen-karya*') ? 'style="font-variation-settings: \'FILL\' 1;"' : '' !!}>palette</span>
+                                    <span class="sidebar-label flex-1">Manajemen Karya</span>
+                                </a>
+                            @else
+                                <!-- Locked state for unverified CEAs -->
+                                <div class="flex items-center gap-3 px-4 py-3 rounded-2xl text-charcoal/30 cursor-not-allowed" title="Akun Anda belum terverifikasi">
+                                    <span class="material-symbols-outlined text-lg">lock</span>
+                                    <span class="sidebar-label flex-1">Manajemen Karya</span>
+                                </div>
                             @endif
-                        </a>
+                        @endif
                     @endif
 
                 </nav>

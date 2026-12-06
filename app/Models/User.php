@@ -28,6 +28,7 @@ class User extends Authenticatable
         'user_role',
         'subsektor_id_subsektor',
         'website',
+        'verification_status',
     ];
 
     protected $hidden = [

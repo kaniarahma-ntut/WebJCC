@@ -16,7 +16,7 @@ class ProfileController extends Controller
      */
     public function edit(Request $request): View
     {
-        return view('profile.edit', [
+        return view('dashboard.profil', [
             'user' => $request->user(),
         ]);
     }
@@ -24,17 +24,34 @@ class ProfileController extends Controller
     /**
      * Update the user's profile information.
      */
-    public function update(ProfileUpdateRequest $request): RedirectResponse
+    public function update(Request $request): RedirectResponse
     {
-        $request->user()->fill($request->validated());
+        $user = $request->user();
+        
+        $request->validate([
+            'nama_user' => 'required|max:255',
+            'username' => 'required|max:255|unique:user,username,' . $user->id_user . ',id_user',
+            'email' => 'required|email|max:255|unique:user,email,' . $user->id_user . ',id_user',
+            'website' => 'nullable|url|max:255',
+            'password_sekarang' => 'nullable|required_with:password_baru',
+            'password_baru' => 'nullable|min:8|confirmed',
+        ]);
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
+        $user->nama_user = $request->nama_user;
+        $user->username = $request->username;
+        $user->email = $request->email;
+        $user->website = $request->website;
+
+        if ($request->filled('password_baru')) {
+            if (! Hash::check($request->password_sekarang, $user->password)) {
+                return back()->withErrors(['password_sekarang' => 'Password lama yang kamu masukkan salah.'])->withInput();
+            }
+            $user->password = Hash::make($request->password_baru);
         }
+        
+        $user->save();
 
-        $request->user()->save();
-
-        return Redirect::route('profile.edit')->with('status', 'profile-updated');
+        return Redirect::route('profil')->with('success', 'Profil berhasil diperbarui.');
     }
 
     /**

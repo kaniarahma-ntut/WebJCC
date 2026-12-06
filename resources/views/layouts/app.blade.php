@@ -9,15 +9,15 @@
     <title>{{ config('app.name', 'JCC') }}</title>
     <link rel="icon" type="image/png" href="{{ asset('LOGO JCC.png') }}">
 
-    <link
-        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&amp;family=Hanken+Grotesk:wght@400;500;700&amp;display=swap"
-        rel="stylesheet" />
-    <link
-        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
-        rel="stylesheet" />
     <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <!-- Main Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+    
+    <!-- Material Symbols -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
 
     <!-- Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -38,8 +38,8 @@
                         href="/tentang">Tentang JCC</a>
                     <a class="transition-colors text-sm tracking-wider uppercase {{ request()->is('jelajahi*', 'konfirmasi*') ? 'text-merah-jcc font-bold' : 'text-charcoal hover:text-merah-jcc font-medium' }}"
                         href="/jelajahi">Jelajahi</a>
-                    <a class="transition-colors text-sm tracking-wider uppercase {{ request()->is('artikel*') ? 'text-merah-jcc font-bold' : 'text-charcoal hover:text-merah-jcc font-medium' }}"
-                        href="/artikel">Artikel</a>
+                    <a class="transition-colors text-sm tracking-wider uppercase {{ request()->is('karya*') ? 'text-merah-jcc font-bold' : 'text-charcoal hover:text-merah-jcc font-medium' }}"
+                        href="/karya">Karya</a>
                     <a class="transition-colors text-sm tracking-wider uppercase {{ request()->is('event*') ? 'text-merah-jcc font-bold' : 'text-charcoal hover:text-merah-jcc font-medium' }}"
                         href="/event">Event</a>
                 </div>

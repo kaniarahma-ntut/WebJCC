@@ -191,6 +191,47 @@
                 </form>
             </div>
         </div>
+        @if (in_array(auth()->user()->user_role, ['talent', 'tenant', 'komunitas']))
+            <div class="bg-white border border-charcoal/10 rounded-[32px] p-6 md:p-8 shadow-sm space-y-4">
+                <h2 class="font-headline font-bold text-lg text-charcoal flex items-center gap-2">
+                    <span class="material-symbols-outlined text-merah-jcc">verified_user</span>
+                    Status Verifikasi Akun
+                </h2>
+
+                @if (auth()->user()->verification_status === 'not_requested')
+                    <p class="text-sm text-secondary leading-relaxed">
+                        Saat ini, hanya akun <strong>Talent, Tenant, dan Komunitas</strong> yang telah terverifikasi yang dapat mengunggah karya. Ajukan verifikasi agar Admin JCC dapat meninjau profil Anda.
+                    </p>
+                    @error('website')
+                        <div class="bg-red-50 border border-red-500/30 rounded-xl p-3 flex gap-2 text-red-700 text-xs items-center">
+                            <span class="material-symbols-outlined text-[16px]">error</span>
+                            <p>{{ $message }}</p>
+                        </div>
+                    @enderror
+                    <form method="POST" action="{{ route('verification.request') }}">
+                        @csrf
+                        <button type="submit" class="bg-merah-jcc text-broken-white px-6 py-3 rounded-full font-headline font-bold text-xs shadow-lg hover:bg-rose-700 transition-all">
+                            Ajukan Verifikasi
+                        </button>
+                    </form>
+                @elseif (auth()->user()->verification_status === 'pending')
+                    <div class="bg-amber-50 border border-amber-500/30 rounded-xl p-4 flex gap-3 text-amber-700 text-sm">
+                        <span class="material-symbols-outlined">hourglass_top</span>
+                        <p>Pengajuan verifikasi sedang ditinjau oleh Admin JCC. Anda akan diberitahu melalui email setelah proses selesai.</p>
+                    </div>
+                @elseif (auth()->user()->verification_status === 'verified')
+                    <div class="bg-emerald-50 border border-emerald-500/30 rounded-xl p-4 flex gap-3 text-emerald-700 text-sm">
+                        <span class="material-symbols-outlined">check_circle</span>
+                        <p>Akun Anda telah <strong>terverifikasi</strong>. Anda sekarang dapat mengunggah karya pada laman website.</p>
+                    </div>
+                @elseif (auth()->user()->verification_status === 'rejected')
+                    <div class="bg-red-50 border border-red-500/30 rounded-xl p-4 flex gap-3 text-red-700 text-sm">
+                        <span class="material-symbols-outlined">cancel</span>
+                        <p>Pengajuan verifikasi Anda ditolak. Silakan hubungi Admin JCC untuk informasi lebih lanjut.</p>
+                    </div>
+                @endif
+            </div>
+        @endif
     </div>
 
     <script>

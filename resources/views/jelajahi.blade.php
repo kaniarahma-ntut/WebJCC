@@ -74,7 +74,7 @@
 
                         <p class="font-headline font-extrabold text-merah-jcc text-sm mt-1">
                             Rp {{ number_format($ruangan->tarif_sewa_ruangan, 0, ',', '.') }}
-                            <span class="text-[11px] text-secondary font-normal">/jam</span>
+                            <span class="text-[11px] text-secondary font-normal">/hari</span>
                         </p>
                     </div>
                 @empty
@@ -205,7 +205,7 @@
             detailCapacity.textContent = data.capacity;
             detailArea.textContent = data.area;
             detailPrice.innerHTML = 'Rp ' + Number(data.price).toLocaleString('id-ID') 
-                                + '<span class="text-xs font-normal text-broken-white/60">/jam</span>';
+                                + '<span class="text-xs font-normal text-broken-white/60">/hari</span>';
 
             // Update Konfirmasi button link
             if (btnKonfirmasi) {

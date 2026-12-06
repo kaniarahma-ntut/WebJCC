@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\KaryaController;
+use App\Http\Controllers\VerificationController;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
@@ -9,25 +12,23 @@ use App\Http\Controllers\PeminjamanController;
 use App\Http\Controllers\BarangController;
 use App\Http\Controllers\AdminPeminjamanController;
 
-// Public Route
+// ==========================================
+// PUBLIC ROUTES
+// ==========================================
 Route::get('/jelajahi', [PeminjamanController::class, 'index'])->name('jelajahi');
+Route::get('/karya', [KaryaController::class, 'publicIndex'])->name('karya.public'); // New Public Karya Showcase
+Route::post('/midtrans/callback', [PeminjamanController::class, 'callback'])->name('midtrans.callback');
+
 Route::get('/', function () {
     return view('home');
 })->middleware(['auth', 'verified'])->name('home');
 
-Route::post('/midtrans/callback', [PeminjamanController::class, 'callback'])->name('midtrans.callback');
-
-
-// Auth Routes Group
+// ==========================================
+// AUTHENTICATED ROUTES
+// ==========================================
 Route::middleware('auth')->group(function () {
-
-    Route::post('/peminjaman/{id}/pay', [PeminjamanController::class, 'pay'])->name('peminjaman.pay');
     
-    // --- 1. PROFILE & DASHBOARD ---
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-
+    // 1. Dashboard & Profile
     Route::get('/dashboard', function () {
         $totalRuangan = \App\Models\Ruangan::where('is_active', 1)->count();
         $totalPengguna = \App\Models\User::count();
@@ -48,39 +49,11 @@ Route::middleware('auth')->group(function () {
         ));
     })->name('dashboard');
 
-    Route::get('/dashboard/profil', function () {
-        return view('dashboard.profil');
-    })->name('profil');
-    Route::post('/dashboard/profil', function (Illuminate\Http\Request $request) {
-        $user = Auth::user();
-        $request->validate([
-            'nama_user' => 'required|max:255',
-            'username' => 'required|max:255|unique:user,username,' . $user->id_user . ',id_user',
-            'email' => 'required|email|max:255|unique:user,email,' . $user->id_user . ',id_user',
-            'website' => 'nullable|url|max:255',
-            'password_sekarang' => 'nullable|required_with:password_baru',
-            'password_baru' => 'nullable|min:8|confirmed',
-        ], [], [
-            'password_sekarang' => 'Password lama',
-            'password_baru' => 'Password baru',
-        ]);
+    Route::get('/dashboard/profil', [ProfileController::class, 'edit'])->name('profil');
+    Route::post('/dashboard/profil', [ProfileController::class, 'update'])->name('profil.update');
+    Route::post('/dashboard/request-verification', [VerificationController::class, 'requestVerification'])->name('verification.request');
 
-        $user->nama_user = $request->nama_user;
-        $user->username = $request->username;
-        $user->email = $request->email;
-        $user->website = $request->website;
-
-        if ($request->filled('password_baru')) {
-            if (! Hash::check($request->password_sekarang, $user->password)) {
-                return back()->withErrors(['password_sekarang' => 'Password lama yang kamu masukkan salah.'])->withInput();
-            }
-            $user->password = Hash::make($request->password_baru);
-        }
-        $user->save();
-        return back()->with('success', 'Profil berhasil diperbarui.');
-    })->name('profil.update');
-
-    // --- 2. MANAJEMEN RUANGAN & BARANG ---
+    // 2. Manajemen Ruangan & Barang
     Route::prefix('dashboard')->group(function () {
         Route::get('/manajemen-ruangan',          [RuanganController::class, 'index'])  ->name('ruangan.index');
         Route::get('/manajemen-ruangan/tambah',   [RuanganController::class, 'create']) ->name('ruangan.create');
@@ -97,103 +70,43 @@ Route::middleware('auth')->group(function () {
         Route::delete('/manajemen-barang/{id_barang}',   [BarangController::class, 'destroy'])->name('barang.destroy');
     });
 
-    // --- 3. MANAJEMEN PENGGUNA & ARTIKEL ---
-    Route::prefix('dashboard')->group(function () {
-        Route::get('/manajemen-pengguna', function () {
-            $users = User::orderBy('id_user')->get();
-            return view('dashboard.manajemen-pengguna.index', compact('users'));
-        })->name('manajemen-pengguna');
-        Route::get('/manajemen-pengguna/tambah', function () {
-            return view('dashboard.manajemen-pengguna.create');
-        })->name('manajemen-pengguna.create');
-        Route::post('/manajemen-pengguna', function (Illuminate\Http\Request $request) {
-            $data = $request->validate([
-                'nama_user' => 'required|max:255',
-                'username' => 'required|max:20|unique:user,username',
-                'email' => 'required|email|max:100|unique:user,email',
-                'admin_role' => 'required|in:none,admin_JCC,admin_Disporabudpar',
-                'user_role' => 'required|in:user,komunitas,talent,tenant',
-                'website' => 'nullable|max:255',
-                'password' => 'required|min:6',
-            ]);
-            $data['password'] = Hash::make($data['password']);
-            User::create($data);
-            return redirect('/dashboard/manajemen-pengguna')->with('success', 'Pengguna berhasil ditambahkan.');
-        })->name('manajemen-pengguna.store');
-        Route::get('/manajemen-pengguna/edit/{id}', function ($id) {
-            $user = User::findOrFail($id);
-            return view('dashboard.manajemen-pengguna.edit', compact('user'));
-        })->name('manajemen-pengguna.edit');
-        Route::put('/manajemen-pengguna/{id}', function (Illuminate\Http\Request $request, $id) {
-            $user = User::findOrFail($id);
-            $data = $request->validate([
-                'nama_user' => 'required|max:255',
-                'username' => 'required|max:20|unique:user,username,' . $id . ',id_user',
-                'email' => 'required|email|max:100|unique:user,email,' . $id . ',id_user',
-                'admin_role' => 'required|in:none,admin_JCC,admin_Disporabudpar',
-                'user_role' => 'required|in:user,komunitas,talent,tenant',
-                'website' => 'nullable|max:255',
-                'password' => 'nullable|min:6',
-            ]);
-            if (!empty($data['password'])) {
-                $data['password'] = Hash::make($data['password']);
-            } else {
-                unset($data['password']);
-            }
-            $user->update($data);
-            return redirect('/dashboard/manajemen-pengguna')->with('success', 'Pengguna berhasil diperbarui.');
-        })->name('manajemen-pengguna.update');
-        Route::delete('/manajemen-pengguna/{id}', function ($id) {
-            User::findOrFail($id)->delete();
-            return redirect('/dashboard/manajemen-pengguna')->with('success', 'Pengguna berhasil dihapus.');
-        })->name('manajemen-pengguna.destroy');
-
-        Route::get('/manajemen-artikel', function () {
-            return view('dashboard.manajemen-artikel.index', ['artikels' => dummy_artikel()]);
-        })->name('manajemen-artikel');
-        Route::get('/manajemen-artikel/tambah', function () {
-            return view('dashboard.manajemen-artikel.create');
-        })->name('manajemen-artikel.create');
-        Route::post('/manajemen-artikel', function (Illuminate\Http\Request $request) {
-            $request->validate([
-                'judul' => 'required|max:255',
-                'kategori' => 'required',
-                'penulis' => 'required|max:255',
-                'isi' => 'required',
-            ]);
-            return redirect('/dashboard/manajemen-artikel')->with('success', 'Artikel berhasil ditambahkan.');
-        })->name('manajemen-artikel.store');
-        Route::get('/manajemen-artikel/{id}', function ($id) {
-            $artikel = collect(dummy_artikel())->firstWhere('id', (int) $id);
-            return view('dashboard.manajemen-artikel.detail', compact('artikel'));
-        })->name('manajemen-artikel.detail');
-        Route::get('/manajemen-artikel/edit/{id}', function ($id) {
-            $artikel = collect(dummy_artikel())->firstWhere('id', (int) $id);
-            return view('dashboard.manajemen-artikel.edit', compact('artikel'));
-        })->name('manajemen-artikel.edit');
-        Route::put('/manajemen-artikel/{id}', function (Illuminate\Http\Request $request, $id) {
-            $request->validate([
-                'judul' => 'required|max:255',
-                'kategori' => 'required',
-                'penulis' => 'required|max:255',
-                'isi' => 'required',
-            ]);
-            return redirect('/dashboard/manajemen-artikel')->with('success', 'Artikel berhasil diperbarui.');
-        })->name('manajemen-artikel.update');
-        Route::delete('/manajemen-artikel/{id}', function ($id) {
-            return redirect('/dashboard/manajemen-artikel')->with('success', 'Artikel berhasil dihapus.');
-        })->name('manajemen-artikel.destroy');
+    // 3. Manajemen Pengguna (Admin Only)
+    Route::prefix('dashboard/manajemen-pengguna')->group(function () {
+        Route::get('/',          [UserController::class, 'index'])  ->name('manajemen-pengguna');
+        Route::get('/tambah',    [UserController::class, 'create']) ->name('manajemen-pengguna.create');
+        Route::post('/',         [UserController::class, 'store'])  ->name('manajemen-pengguna.store');
+        Route::get('/edit/{id}', [UserController::class, 'edit'])   ->name('manajemen-pengguna.edit');
+        Route::put('/{id}',      [UserController::class, 'update']) ->name('manajemen-pengguna.update');
+        Route::delete('/{id}',   [UserController::class, 'destroy'])->name('manajemen-pengguna.destroy');
+        Route::post('/{id}/verify', [UserController::class, 'verify'])->name('manajemen-pengguna.verify');
     });
 
-    // --- 4. PEMINJAMAN (USER) ---
+    // 4. Verifikasi Akun (Admin JCC Only)
+    Route::prefix('dashboard/verifikasi-akun')->group(function () {
+        Route::get('/', [VerificationController::class, 'index'])->name('verifikasi-akun.index');
+        Route::get('/{id}', [VerificationController::class, 'show'])->name('verifikasi-akun.show');
+        Route::put('/{id}', [VerificationController::class, 'updateStatus'])->name('verifikasi-akun.update');
+    });
+
+    // 5. Manajemen Karya (CEA & Admin JCC)
+    Route::prefix('dashboard/manajemen-karya')->group(function () {
+        Route::get('/', [KaryaController::class, 'index'])->name('karya.index');
+        Route::get('/tambah', [KaryaController::class, 'create'])->name('karya.create');
+        Route::post('/', [KaryaController::class, 'store'])->name('karya.store');
+        Route::get('/edit/{id}', [KaryaController::class, 'edit'])->name('karya.edit');
+        Route::put('/{id}', [KaryaController::class, 'update'])->name('karya.update');
+        Route::delete('/{id}', [KaryaController::class, 'destroy'])->name('karya.destroy');
+    });
+
+    // 6. Peminjaman (User)
+    Route::post('/peminjaman/{id}/pay', [PeminjamanController::class, 'pay'])->name('peminjaman.pay');
     Route::get('/konfirmasi/{id_ruangan}', [PeminjamanController::class, 'create'])->name('konfirmasi');
     Route::post('/peminjaman', [PeminjamanController::class, 'store'])->name('peminjaman.store');
     Route::get('/api/ruangan/{id}/availability', [PeminjamanController::class, 'getAvailability'])->name('api.ruangan.availability');
-    
     Route::get('/dashboard/riwayat-booking', [PeminjamanController::class, 'riwayat'])->name('riwayat-booking.index');
     Route::get('/dashboard/riwayat-booking/{id}', [PeminjamanController::class, 'detail'])->name('riwayat-booking.detail');
 
-    // --- 5. ADMIN PEMINJAMAN ---
+    // 7. Admin Peminjaman
     Route::prefix('dashboard/terima-pemesanan')->group(function () {
         Route::get('/', [AdminPeminjamanController::class, 'index'])->name('admin.peminjaman.index');
         Route::get('/{id}', [AdminPeminjamanController::class, 'show'])->where('id', '[0-9]+')->name('admin.peminjaman.show');
@@ -201,24 +114,13 @@ Route::middleware('auth')->group(function () {
         Route::post('/{id}/decline', [AdminPeminjamanController::class, 'decline'])->name('admin.peminjaman.decline');
         Route::post('/{id}/surat', [AdminPeminjamanController::class, 'uploadSurat'])->name('admin.peminjaman.uploadSurat');
     });
-
 });
 
-// Public Pages
-Route::get('/tentang', function () {
-    return view('tentang');
-});
-Route::get('/artikel', function () {
-    return view('artikel');
-});
-Route::get('/event', function () {
-    return view('event');
-});
-Route::get('/artikel/detail-artikel', function () {
-    return view('detail-artikel');
-});
-Route::get('/event/detail-event', function () {
-    return view('detail-event');
-});
+// ==========================================
+// OTHER PUBLIC PAGES
+// ==========================================
+Route::get('/tentang', function () { return view('tentang'); });
+Route::get('/event', function () { return view('event'); });
+Route::get('/event/detail-event', function () { return view('detail-event'); });
 
 require __DIR__ . '/auth.php';

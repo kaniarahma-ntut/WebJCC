@@ -13,18 +13,17 @@ return new class extends Migration
     {
         Schema::create('karya', function (Blueprint $table) {
             $table->id('id_karya');
-            $table->string('judul_karya', 150);
-            $table->string('kategori_karya', 50);
-            $table->text('deskripsi_karya')->nullable();
-            $table->string('foto_karya_1', 255)->nullable();
-            $table->string('foto_karya_2', 255)->nullable();
-            $table->string('foto_karya_3', 255)->nullable();
-            $table->text('embed_video')->nullable();
-            $table->integer('views_count')->default(0);
-            
             $table->unsignedBigInteger('user_id_user');
-            $table->foreign('user_id_user')->references('id_user')->on('user')->onDelete('cascade');
+            $table->string('judul_karya', 150);
+            $table->text('deskripsi_karya')->nullable();
+            $table->string('foto_karya')->nullable();
+            
+            $table->string('link_video')->nullable();
+            
+            $table->integer('views_count')->default(0);
             $table->timestamps();
+
+            $table->foreign('user_id_user')->references('id_user')->on('user')->onDelete('cascade');
         });
     }
 

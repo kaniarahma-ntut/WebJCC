@@ -28,6 +28,14 @@ return new class extends Migration
                 'talent', 
                 'tenant'
                 ])->default('user');
+
+            $table->enum('verification_status', [
+                'not_requested', 
+                'pending', 
+                'verified', 
+                'rejected'
+                ])->default('not_requested');
+
             $table->string('website', 255)->nullable();
             $table->timestamps();
 
