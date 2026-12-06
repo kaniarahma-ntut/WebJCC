@@ -30,6 +30,17 @@
             </div>
         @endif
 
+        @if ($errors->any())
+            <div class="reveal revealed bg-red-50 border border-red-500/30 rounded-2xl p-4 flex items-start gap-3">
+                <span class="material-symbols-outlined text-red-600">error</span>
+                <div class="text-sm text-red-700 font-headline font-bold space-y-1">
+                    @foreach ($errors->all() as $error)
+                        <p>{{ $error }}</p>
+                    @endforeach
+                </div>
+            </div>
+        @endif
+
         <!-- HEADER -->
         <div class="reveal revealed flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>

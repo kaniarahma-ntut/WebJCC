@@ -57,6 +57,14 @@ class AdminPeminjamanController extends Controller
     {
         $booking = PeminjamanRuang::findOrFail($id);
 
+        // Surat hanya boleh diunggah setelah disetujui dan pembayaran beres
+        // (lunas, atau dibebaskan saat mode gratis). Jangan hanya mengandalkan UI.
+        if ($booking->status_peminjaman !== 'approved' || !Payment::isSettled($booking->status_pembayaran)) {
+            return back()->withErrors([
+                'surat_peminjaman' => 'Surat belum dapat diunggah: pemesanan harus disetujui dan pembayaran lunas atau dibebaskan.',
+            ]);
+        }
+
         $request->validate([
             'surat_peminjaman' => 'required|file|mimes:pdf,doc,docx|max:10240',
         ]);
