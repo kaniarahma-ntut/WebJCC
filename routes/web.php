@@ -11,6 +11,7 @@ use App\Http\Controllers\RuanganController;
 use App\Http\Controllers\PeminjamanController;
 use App\Http\Controllers\BarangController;
 use App\Http\Controllers\AdminPeminjamanController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\NotifikasiController;
 
 // ==========================================
@@ -30,25 +31,7 @@ Route::get('/', function () {
 Route::middleware(['auth', 'verified'])->group(function () {
     
     // 1. Dashboard & Profile
-    Route::get('/dashboard', function () {
-        $totalRuangan = \App\Models\Ruangan::where('is_active', 1)->count();
-        $totalPengguna = \App\Models\User::count();
-        $totalEvents = \App\Models\PeminjamanRuang::where('status_peminjaman', 'approved')->count();
-
-        $userId = Auth::id();
-        $myActiveBookings = \App\Models\PeminjamanRuang::where('user_id_user', $userId)->where('status_peminjaman', 'approved')->count();
-        $myCompletedBookings = \App\Models\PeminjamanRuang::where('user_id_user', $userId)->where('status_peminjaman', 'approved')->where('end_time', '<', now())->count();
-        $myPendingPayment = \App\Models\PeminjamanRuang::where('user_id_user', $userId)->where('status_peminjaman', 'approved')->where('status_pembayaran', 'pending')->count();
-        $myTotalBookings = \App\Models\PeminjamanRuang::where('user_id_user', $userId)->count();
-
-        $pendingApprovals = \App\Models\PeminjamanRuang::where('status_peminjaman', 'pending')->count();
-
-        return view('dashboard.dashboard', compact(
-            'totalRuangan', 'totalPengguna', 'totalEvents',
-            'myActiveBookings', 'myCompletedBookings', 'myPendingPayment', 'myTotalBookings',
-            'pendingApprovals'
-        ));
-    })->name('dashboard');
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     Route::get('/dashboard/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
     Route::post('/dashboard/notifikasi/baca-semua', [NotifikasiController::class, 'readAll'])->name('notifikasi.read-all');

@@ -232,8 +232,8 @@
 
                 <!-- Brand Logo -->
                 <div class="flex items-center justify-between gap-2">
-                    <a href="#" class="flex items-center gap-2.5 shrink-0">
-                        <img src="{{ asset('LOGO JCC.png') }}" class="w-10" alt="Logo">
+                    <a href="{{ route('home') }}" class="flex items-center gap-2.5 shrink-0" title="Kembali ke Beranda">
+                        <img src="{{ asset('LOGO JCC.png') }}" class="w-10" alt="Logo JCC">
                         <span class="brand-text font-headline text-xl font-extrabold text-merah-jcc tracking-tight">
                             JCC<span class="text-charcoal">.</span>
                         </span>
@@ -408,6 +408,11 @@
             <!-- Footer Sidebar -->
             <div
                 class="p-5 md:p-6 border-t border-charcoal/10 space-y-1 font-headline font-bold text-xs text-charcoal/60">
+                <a href="{{ route('home') }}"
+                    class="sidebar-foot-link flex items-center gap-3 px-3 py-2 hover:text-merah-jcc transition-colors">
+                    <span class="material-symbols-outlined text-base">home</span>
+                    <span class="sidebar-label">Kembali ke Beranda</span>
+                </a>
                 <a href="https://web.whatsapp.com/#" target="_blank"
                     class="sidebar-foot-link flex items-center gap-3 px-3 py-2 hover:text-merah-jcc transition-colors">
                     <span class="material-symbols-outlined text-base">help</span>
@@ -454,6 +459,12 @@
                 <!-- Kanan -->
                 <div class="flex items-center gap-2 md:gap-4 shrink-0">
 
+                    <!-- Kembali ke Beranda -->
+                    <a href="{{ route('home') }}" title="Kembali ke Beranda" aria-label="Kembali ke Beranda"
+                        class="inline-flex items-center gap-1.5 p-2 lg:px-4 lg:py-2 rounded-full border border-charcoal/10 text-charcoal/70 hover:text-merah-jcc hover:border-merah-jcc/40 hover:bg-merah-jcc/5 font-headline font-bold text-xs transition-colors">
+                        <span class="material-symbols-outlined text-xl lg:text-base">home</span>
+                        <span class="hidden lg:inline">Beranda</span>
+                    </a>
 
                     <!-- Search Bar -->
                     <div
