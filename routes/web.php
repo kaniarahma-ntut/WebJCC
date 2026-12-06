@@ -19,6 +19,7 @@ use App\Http\Controllers\NotifikasiController;
 // ==========================================
 Route::get('/jelajahi', [PeminjamanController::class, 'index'])->name('jelajahi');
 Route::get('/karya', [KaryaController::class, 'publicIndex'])->name('karya.public'); // New Public Karya Showcase
+Route::post('/karya/{karya}/view', [KaryaController::class, 'recordView'])->middleware('throttle:60,1')->name('karya.view');
 Route::post('/midtrans/callback', [PeminjamanController::class, 'callback'])->middleware('payment.enabled:503')->name('midtrans.callback');
 
 Route::get('/', function () {

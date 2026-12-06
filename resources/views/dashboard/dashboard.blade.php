@@ -288,7 +288,12 @@
                                     <span class="inline-block bg-broken-white/15 border border-broken-white/20 text-[9px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full mb-3">Portofolio</span>
                                     <h3 class="font-headline font-bold text-xl mb-1">{{ $karyaCount }} Karya</h3>
                                     <p class="font-body text-xs text-broken-white/80 mb-4">
-                                        {{ $karyaCount ? 'Karyamu tampil di halaman Karya JCC.' : 'Belum ada karya. Unggah karya pertamamu agar tampil di halaman Karya JCC.' }}
+                                        @if ($karyaCount)
+                                            Dilihat <strong class="text-broken-white">{{ number_format($karyaViews, 0, ',', '.') }} kali</strong>
+                                            ({{ number_format($karyaViews7d, 0, ',', '.') }} dalam 7 hari terakhir).
+                                        @else
+                                            Belum ada karya. Unggah karya pertamamu agar tampil di halaman Karya JCC.
+                                        @endif
                                     </p>
                                     <span class="inline-flex items-center gap-1 bg-broken-white text-merah-jcc px-5 py-2 rounded-full font-headline font-bold text-xs shadow-sm">Kelola Karya <span class="material-symbols-outlined text-sm">east</span></span>
                                 </div>

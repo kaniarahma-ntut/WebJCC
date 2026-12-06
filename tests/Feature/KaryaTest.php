@@ -34,7 +34,7 @@ class KaryaTest extends TestCase
         return array_merge([
             'judul_karya' => 'Batik Labako',
             'deskripsi_karya' => "Motif daun tembakau.\nDibuat tahun 2026.",
-            'foto_karya' => UploadedFile::fake()->image('cover.jpg', 800, 600),
+            'gambar' => [UploadedFile::fake()->image('cover.jpg', 800, 600)],
             'link_video' => 'https://drive.google.com/file/d/1AbC_d-EfG/view?usp=sharing',
         ], $overrides);
     }
@@ -226,11 +226,14 @@ class KaryaTest extends TestCase
         return [
             'judul kosong' => [['judul_karya' => ''], 'judul_karya'],
             'judul terlalu panjang' => [['judul_karya' => str_repeat('a', 151)], 'judul_karya'],
-            'tanpa cover' => [['foto_karya' => null], 'foto_karya'],
-            'cover bukan gambar' => [['foto_karya' => 'pdf'], 'foto_karya'],
-            'cover > 5 MB' => [['foto_karya' => 'besar'], 'foto_karya'],
+            'tanpa gambar' => [['gambar' => null], 'gambar'],
+            'gambar bukan gambar' => [['gambar' => 'pdf'], 'gambar.0'],
+            'gambar > 5 MB' => [['gambar' => 'besar'], 'gambar.0'],
+            'lebih dari 5 gambar' => [['gambar' => 'enam'], 'gambar'],
+            'deskripsi > 1000 karakter' => [['deskripsi_karya' => str_repeat('a', 1001)], 'deskripsi_karya'],
             'link bukan URL' => [['link_video' => 'bukan-link'], 'link_video'],
-            'link bukan Google Drive' => [['link_video' => 'https://youtube.com/watch?v=abc'], 'link_video'],
+            'link bukan YouTube/Drive' => [['link_video' => 'https://vimeo.com/123456'], 'link_video'],
+            'link YouTube tanpa ID' => [['link_video' => 'https://youtube.com/watch?v=abc'], 'link_video'],
         ];
     }
 
@@ -238,8 +241,9 @@ class KaryaTest extends TestCase
     public function test_store_validation(array $override, string $field): void
     {
         $override = array_map(fn ($value) => match ($value) {
-            'pdf' => UploadedFile::fake()->create('dokumen.pdf', 100, 'application/pdf'),
-            'besar' => UploadedFile::fake()->image('besar.jpg')->size(6000),
+            'pdf' => [UploadedFile::fake()->create('dokumen.pdf', 100, 'application/pdf')],
+            'besar' => [UploadedFile::fake()->image('besar.jpg')->size(6000)],
+            'enam' => array_map(fn ($i) => UploadedFile::fake()->image("g{$i}.jpg"), range(1, 6)),
             default => $value,
         }, $override);
 
@@ -345,15 +349,19 @@ class KaryaTest extends TestCase
         $user = $this->kreator();
         Storage::disk('public')->put('karya/gambar/lama.jpg', 'x');
         $karya = Karya::factory()->create(['user_id_user' => $user->id_user, 'foto_karya' => 'karya/gambar/lama.jpg']);
+        $lama = $karya->media->sole();
 
         $this->actingAs($user)->put(route('karya.update', $karya->id_karya), [
             'judul_karya' => $karya->judul_karya,
-            'foto_karya' => UploadedFile::fake()->image('baru.png'),
+            'hapus_media' => [$lama->id_media],
+            'gambar' => [UploadedFile::fake()->image('baru.png')],
         ])->assertSessionHasNoErrors();
 
         $karya->refresh();
         Storage::disk('public')->assertMissing('karya/gambar/lama.jpg');
         Storage::disk('public')->assertExists($karya->foto_karya);
+        $this->assertNotSame('karya/gambar/lama.jpg', $karya->foto_karya);
+        $this->assertSame([$karya->foto_karya], $karya->media()->pluck('path')->all());
     }
 
     public function test_update_cannot_change_owner_or_views(): void
@@ -472,5 +480,201 @@ class KaryaTest extends TestCase
         $this->actingAs($user)->delete(route('karya.destroy', $karya->id_karya));
         auth()->logout();
         $this->get('/karya')->assertDontSee('Akan Dihapus');
+    }
+
+    // --------------------------------------------------------- GALERI & VIDEO
+
+    public function test_store_multiple_images_first_becomes_cover(): void
+    {
+        $user = $this->kreator();
+
+        $this->actingAs($user)->post(route('karya.store'), $this->validPayload([
+            'gambar' => [UploadedFile::fake()->image('satu.jpg'), UploadedFile::fake()->image('dua.jpg'), UploadedFile::fake()->image('tiga.jpg')],
+        ]))->assertSessionHasNoErrors();
+
+        $karya = Karya::sole();
+        $paths = $karya->media()->pluck('path')->all();
+        $this->assertCount(3, $paths);
+        $this->assertSame($paths[0], $karya->foto_karya);
+        foreach ($paths as $path) {
+            Storage::disk('public')->assertExists($path);
+        }
+    }
+
+    public function test_update_adds_images_up_to_limit_and_rejects_more(): void
+    {
+        $user = $this->kreator();
+        $karya = Karya::factory()->withImages(4)->create(['user_id_user' => $user->id_user]);
+
+        $this->actingAs($user)->put(route('karya.update', $karya->id_karya), [
+            'judul_karya' => 'x',
+            'gambar' => [UploadedFile::fake()->image('lima.jpg')],
+        ])->assertSessionHasNoErrors();
+        $this->assertSame(5, $karya->media()->count());
+
+        $this->actingAs($user)->from(route('karya.edit', $karya->id_karya))->put(route('karya.update', $karya->id_karya), [
+            'judul_karya' => 'x',
+            'gambar' => [UploadedFile::fake()->image('enam.jpg')],
+        ])->assertSessionHasErrors('gambar');
+        $this->assertSame(5, $karya->media()->count());
+    }
+
+    public function test_cannot_delete_all_images(): void
+    {
+        $user = $this->kreator();
+        $karya = Karya::factory()->create(['user_id_user' => $user->id_user]);
+
+        $this->actingAs($user)->put(route('karya.update', $karya->id_karya), [
+            'judul_karya' => 'x',
+            'hapus_media' => [$karya->media->sole()->id_media],
+        ])->assertSessionHasErrors('gambar');
+
+        $this->assertSame(1, $karya->media()->count());
+    }
+
+    public function test_cannot_delete_media_of_another_karya(): void
+    {
+        $user = $this->kreator();
+        $mine = Karya::factory()->withImages(2)->create(['user_id_user' => $user->id_user]);
+        $others = Karya::factory()->withImages(2)->create();
+        $target = $others->media->first();
+
+        $this->actingAs($user)->put(route('karya.update', $mine->id_karya), [
+            'judul_karya' => 'x',
+            'hapus_media' => [$target->id_media],
+        ])->assertSessionHasNoErrors();
+
+        $this->assertModelExists($target);
+    }
+
+    public function test_destroy_removes_all_gallery_files(): void
+    {
+        $user = $this->kreator();
+        $karya = Karya::factory()->withImages(3)->create(['user_id_user' => $user->id_user]);
+        foreach ($karya->media as $m) {
+            Storage::disk('public')->put($m->path, 'x');
+        }
+
+        $this->actingAs($user)->delete(route('karya.destroy', $karya->id_karya));
+
+        $this->assertSame(0, \App\Models\KaryaMedia::count());
+        $this->assertEmpty(Storage::disk('public')->allFiles());
+    }
+
+    public static function videoLinks(): array
+    {
+        return [
+            'youtube watch' => ['https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0'],
+            'youtu.be' => ['https://youtu.be/dQw4w9WgXcQ?si=abc', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0'],
+            'youtube shorts' => ['https://youtube.com/shorts/dQw4w9WgXcQ', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0'],
+            'drive' => ['https://drive.google.com/file/d/1AbC_d-EfG/view?usp=sharing', 'https://drive.google.com/file/d/1AbC_d-EfG/preview'],
+        ];
+    }
+
+    #[DataProvider('videoLinks')]
+    public function test_supported_video_links_are_accepted_and_embedded(string $link, string $embed): void
+    {
+        $this->actingAs($this->kreator())
+            ->post(route('karya.store'), $this->validPayload(['link_video' => $link]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame($embed, Karya::sole()->video()['embed']);
+        auth()->logout();
+        $this->get('/karya')->assertSee(str_replace('/', '\\/', $embed), false);
+    }
+
+    public function test_public_page_lists_images_then_video_in_slideshow_data(): void
+    {
+        $karya = Karya::factory()->withImages(2)->create(['link_video' => 'https://youtu.be/dQw4w9WgXcQ']);
+
+        $html = $this->get('/karya')->assertOk()->getContent();
+        preg_match('/data-karya="([^"]+)"/', $html, $m);
+        $data = json_decode(html_entity_decode($m[1]), true);
+
+        $this->assertSame(['img', 'img', 'video'], array_column($data['slides'], 'type'));
+        $this->assertSame($karya->id_karya, $data['id']);
+    }
+
+    public function test_long_unbroken_description_wraps_on_public_page(): void
+    {
+        Karya::factory()->create(['deskripsi_karya' => str_repeat('a', 900)]);
+
+        $this->get('/karya')->assertOk()->assertSee('[overflow-wrap:anywhere]', false);
+    }
+
+    // ---------------------------------------------------------- PENAYANGAN
+
+    private function viewAs(Karya $karya, ?User $user = null, string $agent = 'Mozilla/5.0 (Windows NT 10.0) Chrome/130')
+    {
+        $request = $user ? $this->actingAs($user) : $this;
+
+        return $request->withHeader('User-Agent', $agent)->postJson(route('karya.view', $karya->id_karya));
+    }
+
+    public function test_view_is_counted_once_per_visitor_per_day(): void
+    {
+        $karya = Karya::factory()->create();
+        $visitor = User::factory()->create();
+
+        $this->viewAs($karya, $visitor)->assertOk()->assertJson(['counted' => true, 'views' => 1]);
+        $this->viewAs($karya, $visitor)->assertOk()->assertJson(['counted' => false, 'views' => 1]);
+
+        $this->travel(1)->day();
+        $this->viewAs($karya, $visitor)->assertJson(['counted' => true, 'views' => 2]);
+    }
+
+    public function test_different_visitors_are_counted_separately(): void
+    {
+        $karya = Karya::factory()->create();
+
+        $this->viewAs($karya, User::factory()->create())->assertJson(['counted' => true]);
+        $this->viewAs($karya, User::factory()->create())->assertJson(['counted' => true]);
+
+        $this->assertSame(2, $karya->fresh()->views_count);
+    }
+
+    public function test_guest_view_is_counted(): void
+    {
+        $karya = Karya::factory()->create();
+
+        $this->viewAs($karya)->assertOk()->assertJson(['counted' => true, 'views' => 1]);
+    }
+
+    public function test_owner_and_bots_are_not_counted(): void
+    {
+        $owner = $this->kreator();
+        $karya = Karya::factory()->create(['user_id_user' => $owner->id_user]);
+
+        $this->viewAs($karya, $owner)->assertJson(['counted' => false]);
+        $this->viewAs($karya, null, 'Googlebot/2.1 (+http://www.google.com/bot.html)')->assertJson(['counted' => false]);
+        $this->viewAs($karya, null, '')->assertJson(['counted' => false]);
+
+        $this->assertSame(0, $karya->fresh()->views_count);
+    }
+
+    public function test_view_endpoint_is_rate_limited(): void
+    {
+        $karya = Karya::factory()->create();
+
+        foreach (range(1, 60) as $i) {
+            $this->viewAs($karya)->assertOk();
+        }
+        $this->viewAs($karya)->assertStatus(429);
+    }
+
+    public function test_creator_sees_view_stats_in_management_and_dashboard(): void
+    {
+        $owner = $this->kreator();
+        $karya = Karya::factory()->create(['user_id_user' => $owner->id_user]);
+        $this->viewAs($karya, User::factory()->create());
+        $this->viewAs($karya, User::factory()->create());
+
+        $this->actingAs($owner)->get(route('karya.index'))
+            ->assertSee('Total Dilihat')
+            ->assertSee('2 dilihat')
+            ->assertSee('+2 minggu ini');
+
+        $this->actingAs($owner)->get(route('dashboard'))
+            ->assertSee('Dilihat <strong class="text-broken-white">2 kali</strong>', false);
     }
 }

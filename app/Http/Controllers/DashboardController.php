@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Karya;
+use App\Models\KaryaView;
 use App\Models\PeminjamanRuang;
 use App\Models\Ruangan;
 use App\Models\User;
@@ -102,6 +103,11 @@ class DashboardController extends Controller
             'recentBookings' => $recentBookings,
             'isCreator' => $isCreator,
             'karyaCount' => $isCreator ? Karya::where('user_id_user', $user->id_user)->count() : 0,
+            'karyaViews' => $isCreator ? (int) Karya::where('user_id_user', $user->id_user)->sum('views_count') : 0,
+            'karyaViews7d' => $isCreator
+                ? KaryaView::whereHas('karya', fn ($q) => $q->where('user_id_user', $user->id_user))
+                    ->where('viewed_on', '>=', now()->subDays(6)->toDateString())->count()
+                : 0,
         ]);
     }
 

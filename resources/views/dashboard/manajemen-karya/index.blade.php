@@ -22,6 +22,25 @@
             </a>
         </div>
 
+        <!-- STATISTIK PENAYANGAN -->
+        @if ($karyas->isNotEmpty())
+            <div class="reveal revealed grid grid-cols-3 gap-3 md:gap-4 max-w-2xl">
+                <div class="bg-white border border-charcoal/10 rounded-[20px] p-4 shadow-sm">
+                    <p class="text-[10px] font-bold text-secondary uppercase tracking-wider">Karya</p>
+                    <p class="font-headline font-extrabold text-2xl text-charcoal">{{ $karyas->count() }}</p>
+                </div>
+                <div class="bg-white border border-charcoal/10 rounded-[20px] p-4 shadow-sm">
+                    <p class="text-[10px] font-bold text-secondary uppercase tracking-wider">Total Dilihat</p>
+                    <p class="font-headline font-extrabold text-2xl text-charcoal">{{ number_format($karyas->sum('views_count'), 0, ',', '.') }}</p>
+                </div>
+                <div class="bg-white border border-charcoal/10 rounded-[20px] p-4 shadow-sm">
+                    <p class="text-[10px] font-bold text-secondary uppercase tracking-wider">7 Hari Terakhir</p>
+                    <p class="font-headline font-extrabold text-2xl text-merah-jcc">{{ number_format($karyas->sum('views_7d'), 0, ',', '.') }}</p>
+                </div>
+            </div>
+            <p class="text-[11px] text-secondary -mt-3 md:-mt-5">Penayangan dihitung saat pengunjung membuka karya di halaman <a href="{{ route('karya.public') }}" class="font-bold text-merah-jcc hover:underline" target="_blank">/karya</a>, maksimal sekali per pengunjung per hari. Kunjungan pemilik karya sendiri tidak dihitung.</p>
+        @endif
+
         <!-- SEARCH -->
         <div class="reveal reveal-delay-1 relative max-w-md">
             <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-charcoal/50 text-lg">search</span>
@@ -57,14 +76,21 @@
                                 class="karya-card group bg-cream-dark/40 border-2 border-transparent rounded-[22px] p-3.5 cursor-pointer transition-all duration-300 shadow-sm hover:shadow-md">
                                 
                                 <div class="relative aspect-[16/10] rounded-[16px] overflow-hidden mb-3 bg-charcoal/5">
-                                    <img src="{{ $karya->foto_karya ? asset('storage/' . $karya->foto_karya) : 'https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=800&auto=format&fit=crop' }}"
+                                    <img src="{{ $karya->coverUrl() }}"
                                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="{{ $karya->judul_karya }}">
-                                    
-                                    @if($karya->link_video)
-                                        <span class="absolute top-2.5 right-2.5 bg-charcoal/80 backdrop-blur text-broken-white px-2 py-0.5 rounded-full flex items-center gap-1 text-[10px] font-bold shadow-sm">
-                                            <span class="material-symbols-outlined text-[10px]">play_circle</span> Video
-                                        </span>
-                                    @endif
+
+                                    <div class="absolute top-2.5 right-2.5 flex gap-1">
+                                        @if ($karya->media_count > 1)
+                                            <span class="bg-charcoal/80 backdrop-blur text-broken-white px-2 py-0.5 rounded-full flex items-center gap-1 text-[10px] font-bold shadow-sm">
+                                                <span class="material-symbols-outlined text-[10px]">photo_library</span> {{ $karya->media_count }}
+                                            </span>
+                                        @endif
+                                        @if ($karya->link_video)
+                                            <span class="bg-charcoal/80 backdrop-blur text-broken-white px-2 py-0.5 rounded-full flex items-center gap-1 text-[10px] font-bold shadow-sm">
+                                                <span class="material-symbols-outlined text-[10px]">play_circle</span> Video
+                                            </span>
+                                        @endif
+                                    </div>
                                 </div>
                                 
                                 <h3 class="font-headline font-bold text-base text-charcoal group-hover:text-merah-jcc transition-colors truncate">{{ $karya->judul_karya }}</h3>
@@ -75,8 +101,11 @@
 
                                 <div class="flex items-center gap-3 text-[11px] text-secondary my-1.5">
                                     <span class="flex items-center gap-1">
-                                        <span class="material-symbols-outlined text-xs">visibility</span> {{ $karya->views_count }} Views
+                                        <span class="material-symbols-outlined text-xs">visibility</span> {{ number_format($karya->views_count, 0, ',', '.') }} dilihat
                                     </span>
+                                    @if ($karya->views_7d)
+                                        <span class="text-emerald-600 font-bold">+{{ $karya->views_7d }} minggu ini</span>
+                                    @endif
                                 </div>
                             </div>
                         @endforeach
@@ -106,8 +135,8 @@
                         </div>
 
                         <div>
-                            <h2 id="detail-title" class="font-headline text-xl font-bold text-charcoal">—</h2>
-                            <p id="detail-desc" class="font-body text-secondary text-xs leading-relaxed mt-1.5 line-clamp-4 whitespace-pre-line">—</p>
+                            <h2 id="detail-title" class="font-headline text-xl font-bold text-charcoal [overflow-wrap:anywhere]">—</h2>
+                            <p id="detail-desc" class="font-body text-secondary text-xs leading-relaxed mt-1.5 line-clamp-4 whitespace-pre-line [overflow-wrap:anywhere]">—</p>
                             
                             @if($isAdmin)
                                 <div class="mt-3 flex items-center gap-2 bg-merah-jcc/5 px-3 py-2 rounded-xl border border-merah-jcc/10">
@@ -120,7 +149,15 @@
                         <div class="flex items-center gap-3 text-xs text-secondary">
                             <span class="flex items-center gap-1">
                                 <span class="material-symbols-outlined text-sm">visibility</span>
-                                <span id="detail-views">0</span> Views
+                                <span id="detail-views">0</span> dilihat
+                            </span>
+                            <span class="flex items-center gap-1">
+                                <span class="material-symbols-outlined text-sm">trending_up</span>
+                                <span id="detail-views-7d">0</span> dalam 7 hari
+                            </span>
+                            <span class="flex items-center gap-1">
+                                <span class="material-symbols-outlined text-sm">photo_library</span>
+                                <span id="detail-media">0</span> gambar
                             </span>
                         </div>
 
@@ -169,10 +206,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 'id'    => (string) $karya->id_karya,
                 'title' => $karya->judul_karya,
                 'desc'  => $karya->deskripsi_karya ?: 'Tidak ada deskripsi.',
-                'img'   => $karya->foto_karya
-                    ? asset('storage/' . $karya->foto_karya)
-                    : 'https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=800&auto=format&fit=crop',
-                'views' => (string) $karya->views_count,
+                'img'   => $karya->coverUrl(),
+                'views' => number_format($karya->views_count, 0, ',', '.'),
+                'views7d' => (string) $karya->views_7d,
+                'media' => (string) $karya->media_count,
                 'owner' => $isAdmin ? ($karya->user->nama_user ?? 'Unknown') : '',
             ],
         ]);
@@ -198,6 +235,8 @@ document.addEventListener('DOMContentLoaded', () => {
         title: document.getElementById('detail-title'),
         desc: document.getElementById('detail-desc'),
         views: document.getElementById('detail-views'),
+        views7d: document.getElementById('detail-views-7d'),
+        media: document.getElementById('detail-media'),
         owner: document.getElementById('detail-owner') // New element
     };
 
@@ -227,6 +266,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (els.title) els.title.textContent = data.title;
         if (els.desc) els.desc.textContent = data.desc;
         if (els.views) els.views.textContent = data.views;
+        if (els.views7d) els.views7d.textContent = data.views7d;
+        if (els.media) els.media.textContent = data.media;
         
         // Update owner if admin
         if (els.owner) els.owner.textContent = data.owner;

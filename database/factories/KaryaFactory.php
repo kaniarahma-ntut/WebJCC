@@ -27,4 +27,24 @@ class KaryaFactory extends Factory
             'views_count' => 0,
         ];
     }
+
+    /** Cover (foto_karya) juga dicatat sebagai gambar pertama di galeri. */
+    public function configure(): static
+    {
+        return $this->afterCreating(function (Karya $karya) {
+            if ($karya->foto_karya && ! $karya->media()->exists()) {
+                $karya->media()->create(['path' => $karya->foto_karya, 'urutan' => 0]);
+            }
+        });
+    }
+
+    /** Tambah gambar galeri sehingga totalnya $jumlah (termasuk cover). */
+    public function withImages(int $jumlah): static
+    {
+        return $this->afterCreating(function (Karya $karya) use ($jumlah) {
+            for ($i = $karya->media()->count(); $i < $jumlah; $i++) {
+                $karya->media()->create(['path' => "karya/gambar/galeri-{$i}.jpg", 'urutan' => $i]);
+            }
+        });
+    }
 }
