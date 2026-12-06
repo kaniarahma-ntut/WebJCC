@@ -59,6 +59,8 @@ class PaymentEnabledTest extends TestCase
             ->postJson(route('peminjaman.pay', $booking->id_peminjaman_ruangan))
             ->assertOk()
             ->assertJson(['snap_token' => 'snap-token-123']);
+
+        $this->assertSame('snap-token-123', $booking->fresh()->snap_token);
     }
 
     public function test_pay_after_deadline_is_rejected_and_marked_failed(): void

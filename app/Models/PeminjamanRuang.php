@@ -29,6 +29,7 @@ class PeminjamanRuang extends Model
         'user_id_user',
         'ruangan_id_ruangan',
         'batas_pembayaran',
+        'snap_token',
     ];
 
     protected $casts = [
