@@ -6,19 +6,12 @@ use App\Mail\ReservasiDisetujuiMail;
 use App\Models\PeminjamanRuang;
 use App\Support\Payment;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 
 class AdminPeminjamanController extends Controller
 {
-    public function __construct()
-    {
-        // Security guard: Hanya admin yang boleh lewat!
-        if (!Auth::check() || !in_array(Auth::user()->admin_role, ['admin_JCC', 'admin_Disporabudpar'])) {
-            abort(403, 'Akses ditolak.');
-        }
-    }
+    // Akses dibatasi middleware 'admin:admin_JCC,admin_Disporabudpar' di routes/web.php.
 
     public function index()
     {

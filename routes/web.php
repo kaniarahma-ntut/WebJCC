@@ -107,7 +107,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard/riwayat-booking/{id}', [PeminjamanController::class, 'detail'])->name('riwayat-booking.detail');
 
     // 7. Admin Peminjaman
-    Route::prefix('dashboard/terima-pemesanan')->group(function () {
+    Route::prefix('dashboard/terima-pemesanan')->middleware('admin:admin_JCC,admin_Disporabudpar')->group(function () {
         Route::get('/', [AdminPeminjamanController::class, 'index'])->name('admin.peminjaman.index');
         Route::get('/{id}', [AdminPeminjamanController::class, 'show'])->where('id', '[0-9]+')->name('admin.peminjaman.show');
         Route::post('/{id}/approve', [AdminPeminjamanController::class, 'approve'])->name('admin.peminjaman.approve');
