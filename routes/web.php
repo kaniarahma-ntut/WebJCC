@@ -11,6 +11,7 @@ use App\Http\Controllers\RuanganController;
 use App\Http\Controllers\PeminjamanController;
 use App\Http\Controllers\BarangController;
 use App\Http\Controllers\AdminPeminjamanController;
+use App\Http\Controllers\NotifikasiController;
 
 // ==========================================
 // PUBLIC ROUTES
@@ -48,6 +49,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
             'pendingApprovals'
         ));
     })->name('dashboard');
+
+    Route::get('/dashboard/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
+    Route::post('/dashboard/notifikasi/baca-semua', [NotifikasiController::class, 'readAll'])->name('notifikasi.read-all');
+    Route::get('/dashboard/notifikasi/{id}', [NotifikasiController::class, 'open'])->name('notifikasi.open');
 
     Route::get('/dashboard/profil', [ProfileController::class, 'edit'])->name('profil');
     Route::post('/dashboard/profil', [ProfileController::class, 'update'])->name('profil.update');

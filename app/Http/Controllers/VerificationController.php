@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Support\Notifikasi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -46,10 +47,16 @@ class VerificationController extends Controller
             'catatan_admin' => 'nullable|string|max:1000',
         ]);
 
+        $statusSebelumnya = $user->verification_status;
+
         $user->update([
             'verification_status' => $request->verification_status,
             // 'catatan_admin' => $request->catatan_admin, // Uncomment if you added this column
         ]);
+
+        if ($user->verification_status !== $statusSebelumnya && in_array($user->verification_status, ['verified', 'rejected'], true)) {
+            Notifikasi::verifikasiDiputuskan($user);
+        }
 
         return back()->with('success', 'Status verifikasi berhasil diperbarui.');
     }
@@ -67,6 +74,8 @@ class VerificationController extends Controller
         // 2. Process the request
         if (in_array($user->user_role, ['talent', 'tenant', 'komunitas']) && $user->verification_status === 'not_requested') {
             $user->update(['verification_status' => 'pending']);
+            Notifikasi::verifikasiDiajukan($user);
+
             return back()->with('success', 'Pengajuan verifikasi berhasil dikirim!');
         }
         

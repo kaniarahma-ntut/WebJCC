@@ -454,6 +454,7 @@
                 <!-- Kanan -->
                 <div class="flex items-center gap-2 md:gap-4 shrink-0">
 
+
                     <!-- Search Bar -->
                     <div
                         class="hidden md:flex items-center bg-white border border-charcoal/10 rounded-full px-4 py-2 w-48 lg:w-64 shadow-sm focus-within:border-merah-jcc focus-within:ring-1 focus-within:ring-merah-jcc focus-within:w-72 lg:focus-within:w-80 transition-all group">
@@ -473,65 +474,67 @@
                     <div class="hidden md:block w-px h-6 bg-charcoal/10"></div>
 
                     <!-- Notification -->
+                    @php
+                        $notifUser = auth()->user();
+                        $notifUnread = $notifUser->unreadNotifications()->count();
+                        $notifItems = $notifUser->notifications()->limit(6)->get();
+                        $notifTones = [
+                            'merah' => 'bg-merah-jcc/10 text-merah-jcc',
+                            'amber' => 'bg-amber-500/10 text-amber-600',
+                            'emerald' => 'bg-emerald-500/10 text-emerald-600',
+                            'charcoal' => 'bg-charcoal/5 text-charcoal',
+                        ];
+                    @endphp
                     <div class="relative">
-                        <button id="notif-btn"
+                        <button id="notif-btn" aria-label="Notifikasi{{ $notifUnread ? ' (' . $notifUnread . ' belum dibaca)' : '' }}"
                             class="relative p-2 text-charcoal/70 hover:text-merah-jcc hover:bg-merah-jcc/10 rounded-full transition-colors">
                             <span class="material-symbols-outlined text-xl">notifications</span>
-                            <span
-                                class="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-merah-jcc border-2 border-[#FBF9F6] rounded-full animate-pulse"></span>
+                            @if ($notifUnread > 0)
+                                <span id="notif-count"
+                                    class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-merah-jcc text-broken-white text-[9px] font-bold border-2 border-[#FBF9F6] rounded-full flex items-center justify-center">{{ $notifUnread > 9 ? '9+' : $notifUnread }}</span>
+                            @endif
                         </button>
 
                         <!-- Dropdown Notifikasi -->
                         <div id="notif-panel"
                             class="hidden absolute right-0 mt-3 w-80 max-w-[calc(100vw-2rem)] bg-white border border-charcoal/10 rounded-3xl shadow-2xl shadow-charcoal/10 overflow-hidden origin-top-right transition-all z-50">
-                            <div class="px-5 py-4 border-b border-charcoal/5 flex items-center justify-between">
+                            <div class="px-5 py-4 border-b border-charcoal/5 flex items-center justify-between gap-2">
                                 <h4 class="font-headline font-bold text-sm">Notifikasi</h4>
-                                <span
-                                    class="text-[10px] font-bold text-merah-jcc bg-merah-jcc/10 px-2 py-1 rounded-full">3
-                                    Baru</span>
+                                @if ($notifUnread > 0)
+                                    <form method="POST" action="{{ route('notifikasi.read-all') }}">
+                                        @csrf
+                                        <button type="submit" class="text-[10px] font-bold text-merah-jcc bg-merah-jcc/10 hover:bg-merah-jcc hover:text-broken-white px-2 py-1 rounded-full transition-colors">
+                                            {{ $notifUnread }} Baru · Tandai dibaca
+                                        </button>
+                                    </form>
+                                @endif
                             </div>
                             <div class="max-h-72 overflow-y-auto no-scrollbar divide-y divide-charcoal/5">
-                                <a href="#"
-                                    class="flex gap-3 px-5 py-3.5 hover:bg-cream-dark/50 transition-colors">
-                                    <span
-                                        class="w-8 h-8 rounded-full bg-merah-jcc/10 text-merah-jcc flex items-center justify-center shrink-0">
-                                        <span class="material-symbols-outlined text-base">event_available</span>
-                                    </span>
-                                    <div class="min-w-0">
-                                        <p class="font-headline font-bold text-xs text-charcoal">Booking dikonfirmasi
-                                        </p>
-                                        <p class="font-body text-[11px] text-secondary truncate">Main Exhibition Hall ·
-                                            15 Sep 2026</p>
+                                @forelse ($notifItems as $notif)
+                                    <a href="{{ route('notifikasi.open', $notif->id) }}"
+                                        class="flex gap-3 px-5 py-3.5 hover:bg-cream-dark/50 transition-colors {{ $notif->read_at ? '' : 'bg-merah-jcc/[0.03]' }}">
+                                        <span class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 {{ $notifTones[$notif->data['tone'] ?? 'merah'] ?? $notifTones['merah'] }}">
+                                            <span class="material-symbols-outlined text-base">{{ $notif->data['icon'] ?? 'notifications' }}</span>
+                                        </span>
+                                        <div class="min-w-0 flex-1">
+                                            <p class="font-headline font-bold text-xs text-charcoal flex items-center gap-1.5">
+                                                <span class="truncate">{{ $notif->data['title'] ?? 'Notifikasi' }}</span>
+                                                @unless ($notif->read_at)
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-merah-jcc shrink-0"></span>
+                                                @endunless
+                                            </p>
+                                            <p class="font-body text-[11px] text-secondary line-clamp-2">{{ $notif->data['body'] ?? '' }}</p>
+                                            <p class="text-[10px] text-secondary/60 mt-0.5">{{ $notif->created_at->locale('id')->diffForHumans() }}</p>
+                                        </div>
+                                    </a>
+                                @empty
+                                    <div class="px-5 py-8 text-center">
+                                        <span class="material-symbols-outlined text-3xl text-charcoal/20">notifications_off</span>
+                                        <p class="text-xs text-secondary mt-1">Belum ada notifikasi.</p>
                                     </div>
-                                </a>
-                                <a href="#"
-                                    class="flex gap-3 px-5 py-3.5 hover:bg-cream-dark/50 transition-colors">
-                                    <span
-                                        class="w-8 h-8 rounded-full bg-amber-500/10 text-amber-600 flex items-center justify-center shrink-0">
-                                        <span class="material-symbols-outlined text-base">payments</span>
-                                    </span>
-                                    <div class="min-w-0">
-                                        <p class="font-headline font-bold text-xs text-charcoal">Invoice menunggu bayar
-                                        </p>
-                                        <p class="font-body text-[11px] text-secondary truncate">INV-0983 · Rp 350.000
-                                        </p>
-                                    </div>
-                                </a>
-                                <a href="#"
-                                    class="flex gap-3 px-5 py-3.5 hover:bg-cream-dark/50 transition-colors">
-                                    <span
-                                        class="w-8 h-8 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0">
-                                        <span class="material-symbols-outlined text-base">stars</span>
-                                    </span>
-                                    <div class="min-w-0">
-                                        <p class="font-headline font-bold text-xs text-charcoal">Poin reward bertambah
-                                        </p>
-                                        <p class="font-body text-[11px] text-secondary truncate">+50 poin dari ulasan
-                                            bintang 5</p>
-                                    </div>
-                                </a>
+                                @endforelse
                             </div>
-                            <a href="#"
+                            <a href="{{ route('notifikasi.index') }}"
                                 class="block text-center py-3 text-[11px] font-bold text-merah-jcc hover:bg-merah-jcc/5 transition-colors border-t border-charcoal/5">Lihat
                                 Semua</a>
                         </div>

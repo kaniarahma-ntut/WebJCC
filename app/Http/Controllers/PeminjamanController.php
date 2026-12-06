@@ -137,6 +137,8 @@ class PeminjamanController extends Controller
             $booking->update(['total_harga' => $totalHarga]);
         }
 
+        \App\Support\Notifikasi::bookingMasuk($booking);
+
         // 6. Redirect to the detail page
         return redirect()
             ->route('riwayat-booking.detail', $booking->id_peminjaman_ruangan)
@@ -289,6 +291,7 @@ class PeminjamanController extends Controller
         // 3. Update the payment status based on Midtrans transaction status
         $transactionStatus = $request->transaction_status;
         $fraudStatus = $request->fraud_status;
+        $statusSebelumnya = $booking->status_pembayaran;
 
         if ($transactionStatus == 'capture') {
             if ($fraudStatus == 'accept') {
@@ -298,6 +301,15 @@ class PeminjamanController extends Controller
             $booking->update(['status_pembayaran' => 'completed']);
         } elseif (in_array($transactionStatus, ['cancel', 'deny', 'expire'])) {
             $booking->update(['status_pembayaran' => 'failed']);
+        }
+
+        // Midtrans bisa mengirim callback yang sama berulang kali: beri tahu hanya saat status berubah.
+        if ($booking->status_pembayaran !== $statusSebelumnya) {
+            match ($booking->status_pembayaran) {
+                'completed' => \App\Support\Notifikasi::pembayaranLunas($booking),
+                'failed'    => \App\Support\Notifikasi::pembayaranGagal($booking),
+                default     => null,
+            };
         }
 
         // 4. Always return 200 OK so Midtrans stops retrying

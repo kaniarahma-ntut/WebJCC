@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Mail\ReservasiDisetujuiMail;
 use App\Models\PeminjamanRuang;
+use App\Support\Notifikasi;
 use App\Support\Payment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -44,11 +45,16 @@ class AdminPeminjamanController extends Controller
     public function decline(Request $request, $id)
     {
         $booking = PeminjamanRuang::findOrFail($id);
+        $statusSebelumnya = $booking->status_peminjaman;
 
         $booking->update([
             'status_peminjaman' => 'declined',
             'catatan_admin'     => $request->catatan_admin,
         ]);
+
+        if ($statusSebelumnya !== 'declined') {
+            Notifikasi::bookingDitolak($booking);
+        }
 
         return back()->with('success', 'Pemesanan telah ditolak.');
     }
@@ -77,6 +83,8 @@ class AdminPeminjamanController extends Controller
 
         $booking->update(['surat_peminjaman' => $path]);
 
+        Notifikasi::suratTersedia($booking);
+
         return back()->with('success', 'Surat peminjaman berhasil diunggah.');
     }
 
@@ -104,7 +112,17 @@ class AdminPeminjamanController extends Controller
             }
         }
 
+        $statusSebelumnya = $booking->status_peminjaman;
+
         $booking->update($updateData);
+
+        if ($booking->status_peminjaman !== $statusSebelumnya) {
+            match ($booking->status_peminjaman) {
+                'approved' => Notifikasi::bookingDisetujui($booking),
+                'declined' => Notifikasi::bookingDitolak($booking),
+                default    => null,
+            };
+        }
 
         $isNowConfirmedFree = $booking->status_peminjaman === 'approved'
             && $booking->status_pembayaran === 'waived';

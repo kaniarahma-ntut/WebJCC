@@ -81,7 +81,13 @@ class UserController extends Controller
         }
         unset($data['admin_role']); // Remove from mass assignment to prevent bypass
 
+        $statusSebelumnya = $user->verification_status;
+
         $user->update($data);
+
+        if ($user->verification_status !== $statusSebelumnya && in_array($user->verification_status, ['verified', 'rejected'], true)) {
+            \App\Support\Notifikasi::verifikasiDiputuskan($user);
+        }
         
         return redirect('/dashboard/manajemen-pengguna')->with('success', 'Pengguna berhasil diperbarui.');
     }
