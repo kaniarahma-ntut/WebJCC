@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\ReservasiDisetujuiMail;
 use App\Models\PeminjamanRuang;
 use App\Support\Payment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 
 class AdminPeminjamanController extends Controller
@@ -81,6 +83,10 @@ class AdminPeminjamanController extends Controller
     {
         $booking = PeminjamanRuang::findOrFail($id);
 
+        // Sudah dikonfirmasi gratis sebelumnya? Dipakai agar email tidak terkirim ulang.
+        $wasConfirmedFree = $booking->status_peminjaman === 'approved'
+            && $booking->status_pembayaran === 'waived';
+
         $updateData = [
             'status_peminjaman' => $request->status_peminjaman,
             'catatan_admin'     => $request->catatan_admin,
@@ -98,6 +104,22 @@ class AdminPeminjamanController extends Controller
         }
 
         $booking->update($updateData);
+
+        $isNowConfirmedFree = $booking->status_peminjaman === 'approved'
+            && $booking->status_pembayaran === 'waived';
+
+        if ($isNowConfirmedFree && !$wasConfirmedFree) {
+            try {
+                Mail::to($booking->user->email)->send(new ReservasiDisetujuiMail($booking));
+            } catch (\Throwable $e) {
+                // Gagal kirim email tidak boleh membatalkan persetujuan.
+                report($e);
+
+                return back()->with('success', 'Status pemesanan berhasil diperbarui, tetapi email konfirmasi gagal dikirim ke pemesan.');
+            }
+
+            return back()->with('success', 'Pemesanan disetujui dan email konfirmasi telah dikirim ke pemesan.');
+        }
 
         return back()->with('success', 'Status pemesanan berhasil diperbarui.');
     }
