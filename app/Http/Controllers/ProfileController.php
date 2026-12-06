@@ -49,7 +49,20 @@ class ProfileController extends Controller
             $user->password = Hash::make($request->password_baru);
         }
         
+        // Email baru wajib diverifikasi ulang.
+        $emailChanged = $user->isDirty('email');
+        if ($emailChanged) {
+            $user->email_verified_at = null;
+        }
+
         $user->save();
+
+        if ($emailChanged) {
+            $user->sendEmailVerificationNotification();
+
+            return Redirect::route('verification.notice')
+                ->with('status', 'verification-link-sent');
+        }
 
         return Redirect::route('profil')->with('success', 'Profil berhasil diperbarui.');
     }

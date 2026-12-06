@@ -28,12 +28,21 @@ class UserFactory extends Factory
             'nama_user' => fake()->name(),
             'username' => Str::lower(Str::random(12)),
             'email' => fake()->unique()->safeEmail(),
+            'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'admin_role' => 'none',
             'user_role' => 'user',
             'verification_status' => 'not_requested',
             'remember_token' => Str::random(10),
         ];
+    }
+
+    /**
+     * Email belum diverifikasi.
+     */
+    public function unverified(): static
+    {
+        return $this->state(fn (array $attributes) => ['email_verified_at' => null]);
     }
 
     /**

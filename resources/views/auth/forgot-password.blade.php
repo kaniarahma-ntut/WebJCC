@@ -2,6 +2,10 @@
 
     <p class="note">{{ __('Tidak masalah. Beri tahu kami alamat email kamu, dan kami akan mengirimkan tautan reset kata sandi agar kamu bisa memilih kata sandi baru.') }}</p>
 
+    @if (session('status'))
+        <div class="status">{{ session('status') }}</div>
+    @endif
+
     <form method="POST" action="{{ route('password.email') }}">
         @csrf
 

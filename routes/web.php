@@ -26,7 +26,7 @@ Route::get('/', function () {
 // ==========================================
 // AUTHENTICATED ROUTES
 // ==========================================
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'verified'])->group(function () {
     
     // 1. Dashboard & Profile
     Route::get('/dashboard', function () {

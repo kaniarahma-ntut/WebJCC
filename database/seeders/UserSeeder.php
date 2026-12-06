@@ -23,7 +23,8 @@ class UserSeeder extends Seeder
                 'admin_role' => 'admin_JCC',
                 'user_role' => 'user',
                 'website' => null,
-                'subsektor_id_subsektor' => null
+                'subsektor_id_subsektor' => null,
+                'email_verified_at' => now(),
             ],
             [
                 'username' => 'admindisporabudpar',
@@ -33,7 +34,8 @@ class UserSeeder extends Seeder
                 'admin_role' => 'admin_disporabudpar',
                 'user_role' => 'user',
                 'website' => null,
-                'subsektor_id_subsektor' => null
+                'subsektor_id_subsektor' => null,
+                'email_verified_at' => now(),
             ],
             [
                 'username' => 'komunitaskopijember',
@@ -43,7 +45,8 @@ class UserSeeder extends Seeder
                 'admin_role' => 'none',
                 'user_role' => 'komunitas',
                 'website' => null,
-                'subsektor_id_subsektor' => '11'
+                'subsektor_id_subsektor' => '11',
+                'email_verified_at' => now(),
             ],
             [
                 'username' => 'user1',
@@ -53,7 +56,8 @@ class UserSeeder extends Seeder
                 'admin_role' => 'none',
                 'user_role' => 'user',
                 'website' => null,
-                'subsektor_id_subsektor' => null
+                'subsektor_id_subsektor' => null,
+                'email_verified_at' => now(),
             ],
         ]);
     }
