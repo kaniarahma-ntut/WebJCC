@@ -375,7 +375,14 @@
                         </a>
                     @else
                         <!-- Riwayat Booking -->
-                        <a href="/dashboard/riwayat-booking" ...>...</a>
+                        <a href="/dashboard/riwayat-booking"
+                            class="nav-link flex items-center gap-3 px-4 py-3 rounded-2xl transition-all {{ request()->is('dashboard/riwayat-booking*') ? 'bg-merah-jcc text-broken-white shadow-lg shadow-merah-jcc/25' : 'text-charcoal/70 hover:bg-charcoal/5 hover:text-merah-jcc' }}">
+                            <span class="material-symbols-outlined text-lg" {!! request()->is('dashboard/riwayat-booking*') ? 'style="font-variation-settings: \'FILL\' 1;"' : '' !!}>calendar_month</span>
+                            <span class="sidebar-label flex-1">Riwayat Booking</span>
+                            @if (request()->is('dashboard/riwayat-booking*'))
+                                <span class="sidebar-badge w-1.5 h-1.5 rounded-full bg-broken-white"></span>
+                            @endif
+                        </a>
 
                         <!-- Manajemen Karya (CEA View) -->
                         @if (in_array(auth()->user()->user_role, ['talent', 'tenant', 'komunitas']))
