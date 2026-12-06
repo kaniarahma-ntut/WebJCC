@@ -30,7 +30,11 @@
         <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="mb-8 flex flex-col md:flex-row justify-between items-center gap-4">
                 <h2 class="font-headline font-bold text-2xl text-charcoal">Semua Karya</h2>
-                <!-- Search bar could go here later if needed -->
+                @if ($karyas->total() > 0)
+                    <p class="text-xs font-bold text-secondary uppercase tracking-widest">
+                        {{ $karyas->total() }} karya &middot; terbaru lebih dulu
+                    </p>
+                @endif
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8" id="public-karya-grid">
@@ -72,6 +76,41 @@
                     </div>
                 @endforelse
             </div>
+
+            {{-- Navigasi halaman --}}
+            @if ($karyas->hasPages())
+                <nav class="mt-12 flex items-center justify-center gap-2" aria-label="Navigasi halaman karya">
+                    @if ($karyas->onFirstPage())
+                        <span class="w-10 h-10 rounded-full flex items-center justify-center text-charcoal/25 border border-charcoal/10 cursor-not-allowed">
+                            <span class="material-symbols-outlined text-lg">chevron_left</span>
+                        </span>
+                    @else
+                        <a href="{{ $karyas->previousPageUrl() }}" rel="prev" aria-label="Sebelumnya"
+                           class="w-10 h-10 rounded-full flex items-center justify-center text-charcoal border border-charcoal/10 bg-white hover:border-merah-jcc hover:text-merah-jcc transition-colors">
+                            <span class="material-symbols-outlined text-lg">chevron_left</span>
+                        </a>
+                    @endif
+
+                    @foreach ($karyas->getUrlRange(1, $karyas->lastPage()) as $page => $url)
+                        @if ($page === $karyas->currentPage())
+                            <span aria-current="page" class="min-w-10 h-10 px-3 rounded-full flex items-center justify-center bg-merah-jcc text-broken-white font-headline font-bold text-xs shadow-lg shadow-merah-jcc/25">{{ $page }}</span>
+                        @else
+                            <a href="{{ $url }}" class="min-w-10 h-10 px-3 rounded-full flex items-center justify-center bg-white border border-charcoal/10 text-charcoal font-headline font-bold text-xs hover:border-merah-jcc hover:text-merah-jcc transition-colors">{{ $page }}</a>
+                        @endif
+                    @endforeach
+
+                    @if ($karyas->hasMorePages())
+                        <a href="{{ $karyas->nextPageUrl() }}" rel="next" aria-label="Berikutnya"
+                           class="w-10 h-10 rounded-full flex items-center justify-center text-charcoal border border-charcoal/10 bg-white hover:border-merah-jcc hover:text-merah-jcc transition-colors">
+                            <span class="material-symbols-outlined text-lg">chevron_right</span>
+                        </a>
+                    @else
+                        <span class="w-10 h-10 rounded-full flex items-center justify-center text-charcoal/25 border border-charcoal/10 cursor-not-allowed">
+                            <span class="material-symbols-outlined text-lg">chevron_right</span>
+                        </span>
+                    @endif
+                </nav>
+            @endif
         </section>
 
     </div>
@@ -99,7 +138,7 @@
                 <h2 id="lb-title" class="font-headline font-extrabold text-2xl text-charcoal mb-2">Judul</h2>
                 <p id="lb-author" class="text-sm text-secondary mb-6">By Penulis</p>
                 
-                <p id="lb-desc" class="font-body text-sm text-charcoal/80 leading-relaxed mb-8">Deskripsi</p>
+                <p id="lb-desc" class="font-body text-sm text-charcoal/80 leading-relaxed mb-8 whitespace-pre-line">Deskripsi</p>
                 
                 <div class="mt-auto pt-6 border-t border-charcoal/10">
                     <p class="text-[10px] font-bold text-secondary uppercase tracking-widest mb-1">Tanggal Unggah</p>
@@ -135,7 +174,7 @@
                     // Populate data
                     lbTitle.textContent = card.dataset.title;
                     lbAuthor.textContent = 'By ' + card.dataset.author;
-                    lbDesc.textContent = card.dataset.desc;
+                    lbDesc.textContent = card.dataset.desc || 'Tidak ada deskripsi.';
                     lbDate.textContent = card.dataset.date;
 
                     // Check if there is a video

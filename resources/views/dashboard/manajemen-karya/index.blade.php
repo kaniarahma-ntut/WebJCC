@@ -12,17 +12,14 @@
                     {{ $isAdmin ? 'Semua Karya Kreator' : 'Manajemen Karya' }}
                 </h1>
                 <p class="font-body text-secondary text-sm md:text-base mt-2 max-w-2xl">
-                    {{ $isAdmin ? 'Pantau dan kelola portofolio karya yang diunggah oleh para Kreator.' : 'Kelola portofolio karya Anda — pilih untuk melihat detail, atau tambah karya baru.' }}
+                    {{ $isAdmin ? 'Pantau dan kelola seluruh portofolio karya: tambah, ubah, atau hapus karya siapa pun.' : 'Kelola portofolio karya Anda — pilih untuk melihat detail, atau tambah karya baru.' }}
                 </p>
             </div>
             
-            {{-- HIDE BUTTON FOR ADMIN --}}
-            @if(!$isAdmin)
-                <a href="{{ route('karya.create') }}"
-                    class="inline-flex items-center justify-center gap-2 bg-merah-jcc text-broken-white px-5 py-2.5 rounded-full font-headline font-bold text-xs shadow-lg shadow-merah-jcc/25 hover:bg-rose-700 transition-all shrink-0">
-                    <span class="material-symbols-outlined text-sm">add</span> Tambah Karya
-                </a>
-            @endif
+            <a href="{{ route('karya.create') }}"
+                class="inline-flex items-center justify-center gap-2 bg-merah-jcc text-broken-white px-5 py-2.5 rounded-full font-headline font-bold text-xs shadow-lg shadow-merah-jcc/25 hover:bg-rose-700 transition-all shrink-0">
+                <span class="material-symbols-outlined text-sm">add</span> Tambah Karya
+            </a>
         </div>
 
         <!-- SEARCH -->
@@ -43,13 +40,11 @@
                     {{ $isAdmin ? 'Belum ada karya dari Kreator' : 'Belum ada karya' }}
                 </h3>
                 <p class="text-sm text-secondary mb-6">
-                    {{ $isAdmin ? 'Karya yang diunggah oleh Kreator akan muncul di sini.' : 'Mulai unggah portofolio pertama Anda.' }}
+                    {{ $isAdmin ? 'Karya yang diunggah oleh Kreator atau Admin akan muncul di sini.' : 'Mulai unggah portofolio pertama Anda.' }}
                 </p>
-                @if(!$isAdmin)
-                    <a href="{{ route('karya.create') }}" class="inline-flex items-center gap-2 bg-merah-jcc text-broken-white px-6 py-3 rounded-full font-headline font-bold text-xs shadow-lg hover:bg-rose-700 transition-all">
-                        <span class="material-symbols-outlined text-sm">add</span> Tambah Karya
-                    </a>
-                @endif
+                <a href="{{ route('karya.create') }}" class="inline-flex items-center gap-2 bg-merah-jcc text-broken-white px-6 py-3 rounded-full font-headline font-bold text-xs shadow-lg hover:bg-rose-700 transition-all">
+                    <span class="material-symbols-outlined text-sm">add</span> Tambah Karya
+                </a>
             </div>
         @else
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -112,7 +107,7 @@
 
                         <div>
                             <h2 id="detail-title" class="font-headline text-xl font-bold text-charcoal">—</h2>
-                            <p id="detail-desc" class="font-body text-secondary text-xs leading-relaxed mt-1.5 line-clamp-4">—</p>
+                            <p id="detail-desc" class="font-body text-secondary text-xs leading-relaxed mt-1.5 line-clamp-4 whitespace-pre-line">—</p>
                             
                             @if($isAdmin)
                                 <div class="mt-3 flex items-center gap-2 bg-merah-jcc/5 px-3 py-2 rounded-xl border border-merah-jcc/10">
@@ -130,12 +125,10 @@
                         </div>
 
                         <div class="pt-3 border-t border-charcoal/10 flex items-center justify-between gap-3">
-                            @if(!$isAdmin)
-                                <a href="#" id="btn-edit-karya" class="flex-1 text-center bg-cream-dark text-charcoal hover:bg-charcoal/10 px-5 py-3 rounded-full font-headline font-bold text-xs transition-colors">Edit</a>
-                            @endif
-                            
+                            <a href="#" id="btn-edit-karya" class="flex-1 text-center bg-cream-dark text-charcoal hover:bg-charcoal/10 px-5 py-3 rounded-full font-headline font-bold text-xs transition-colors">Edit</a>
+
                             <button type="button" id="btn-delete-karya"
-                                    class="{{ $isAdmin ? 'w-full' : 'flex-1' }} bg-merah-jcc hover:bg-rose-700 text-broken-white px-5 py-3 rounded-full font-headline font-bold text-xs transition-colors shadow-lg shadow-merah-jcc/25">
+                                    class="flex-1 bg-merah-jcc hover:bg-rose-700 text-broken-white px-5 py-3 rounded-full font-headline font-bold text-xs transition-colors shadow-lg shadow-merah-jcc/25">
                                 Hapus
                             </button>
                         </div>
@@ -170,18 +163,22 @@
     <!-- SCRIPT INTERAKSI -->
     <script>
 document.addEventListener('DOMContentLoaded', () => {
-    const karyas = {
-        @foreach($karyas as $karya)
-            "{{ $karya->id_karya }}": {
-                id: "{{ $karya->id_karya }}",
-                title: "{{ addslashes($karya->judul_karya) }}",
-                desc: "{{ addslashes($karya->deskripsi_karya ?? 'Tidak ada deskripsi.') }}",
-                img: "{{ $karya->foto_karya ? asset('storage/' . $karya->foto_karya) : 'https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=800&auto=format&fit=crop' }}",
-                views: "{{ $karya->views_count }}",
-                owner: "{{ $isAdmin ? addslashes($karya->user->nama_user ?? 'Unknown') : '' }}" // Pass owner name
-            },
-        @endforeach
-    };
+    @php
+        $karyaData = $karyas->mapWithKeys(fn ($karya) => [
+            $karya->id_karya => [
+                'id'    => (string) $karya->id_karya,
+                'title' => $karya->judul_karya,
+                'desc'  => $karya->deskripsi_karya ?: 'Tidak ada deskripsi.',
+                'img'   => $karya->foto_karya
+                    ? asset('storage/' . $karya->foto_karya)
+                    : 'https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=800&auto=format&fit=crop',
+                'views' => (string) $karya->views_count,
+                'owner' => $isAdmin ? ($karya->user->nama_user ?? 'Unknown') : '',
+            ],
+        ]);
+    @endphp
+    {{-- Directive json meng-escape kutip, baris baru, dan tag HTML dengan aman untuk JavaScript. --}}
+    const karyas = @json($karyaData);
 
     const cards = document.querySelectorAll('.karya-card');
     const detailPanel = document.getElementById('detail-panel');

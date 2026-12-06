@@ -11,6 +11,7 @@
 @php
     $editing = $editing ?? false;
     $karya = $karya ?? new \App\Models\Karya();
+    $owners = $owners ?? null; // hanya diisi untuk Admin JCC
 @endphp
 
 <form method="POST"
@@ -28,6 +29,27 @@
             <div class="bg-white border border-charcoal/10 rounded-[24px] p-6 shadow-sm">
                 <h2 class="font-headline font-bold text-sm text-charcoal mb-4">Informasi Karya</h2>
                 <div class="space-y-4">
+
+                    @if ($owners !== null)
+                        <!-- Pemilik Karya (khusus Admin JCC) -->
+                        <div>
+                            <label for="input-owner" class="block text-[10px] font-bold uppercase tracking-widest text-secondary mb-1.5">
+                                Pemilik Karya
+                            </label>
+                            @php $selectedOwner = (int) old('user_id_user', $karya->user_id_user ?? auth()->id()); @endphp
+                            <select name="user_id_user" id="input-owner"
+                                class="w-full bg-cream-dark/50 border border-charcoal/10 rounded-xl px-4 py-2.5 text-xs text-charcoal focus:outline-none focus:border-merah-jcc focus:ring-1 focus:ring-merah-jcc transition-all">
+                                <option value="{{ auth()->id() }}" @selected($selectedOwner === (int) auth()->id())>Admin JCC (saya sendiri)</option>
+                                @foreach ($owners as $owner)
+                                    <option value="{{ $owner->id_user }}" @selected($selectedOwner === (int) $owner->id_user)>
+                                        {{ $owner->nama_user }} ({{ ucfirst($owner->user_role) }})
+                                    </option>
+                                @endforeach
+                            </select>
+                            <p class="text-[10px] text-secondary mt-1.5">Karya akan tampil di /karya atas nama pemilik yang dipilih.</p>
+                            @error('user_id_user') <p class="text-red-500 text-[10px] mt-1">{{ $message }}</p> @enderror
+                        </div>
+                    @endif
 
                     <!-- Judul Karya -->
                     <div>
