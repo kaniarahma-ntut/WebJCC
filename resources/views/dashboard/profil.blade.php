@@ -137,42 +137,49 @@
                     </div>
                 </div>
 
-                <form method="POST" action="{{ route('profil.update') }}" class="p-6 md:p-7">
+                <form method="POST" action="{{ route('profil.password') }}" class="p-6 md:p-7">
                     @csrf
+                    @method('PUT')
+                    @if (session('password_success'))
+                        <div class="mb-4 flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 rounded-xl px-4 py-2.5 text-xs font-bold" role="status">
+                            <span class="material-symbols-outlined text-base" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                            {{ session('password_success') }}
+                        </div>
+                    @endif
                     <div class="space-y-4">
                         <div>
                             <label class="block text-[10px] font-bold uppercase tracking-widest text-secondary mb-1.5">Password Lama</label>
                             <div class="relative">
                                 <span class="material-symbols-outlined text-charcoal/40 text-base absolute left-3.5 top-1/2 -translate-y-1/2">key</span>
-                                <input type="password" id="pw-lama" name="password_sekarang" placeholder="Masukkan password saat ini"
+                                <input type="password" id="pw-lama" name="password_sekarang" autocomplete="current-password" required placeholder="Masukkan password saat ini"
                                     class="w-full bg-cream-dark/50 border border-charcoal/10 rounded-xl pl-10 pr-12 py-2.5 text-xs text-charcoal placeholder-charcoal/40 focus:outline-none focus:border-merah-jcc focus:ring-1 focus:ring-merah-jcc transition-all" />
                                 <button type="button" onclick="togglePass('pw-lama','pw-lama-eye')"
                                     class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-charcoal/40 hover:text-merah-jcc transition-colors" title="Lihat password">
                                     <span class="material-symbols-outlined text-base" id="pw-lama-eye">visibility</span>
                                 </button>
                             </div>
-                            @error('password_sekarang')<p class="mt-1 text-[11px] font-bold text-red-600">{{ $message }}</p>@enderror
+                            @error('password_sekarang', 'password')<p class="mt-1 text-[11px] font-bold text-red-600">{{ $message }}</p>@enderror
                         </div>
 
                         <div>
                             <label class="block text-[10px] font-bold uppercase tracking-widest text-secondary mb-1.5">Password Baru</label>
                             <div class="relative">
                                 <span class="material-symbols-outlined text-charcoal/40 text-base absolute left-3.5 top-1/2 -translate-y-1/2">lock_reset</span>
-                                <input type="password" id="pw-baru" name="password_baru" placeholder="Minimal 8 karakter"
+                                <input type="password" id="pw-baru" name="password_baru" autocomplete="new-password" minlength="8" required placeholder="Minimal 8 karakter"
                                     class="w-full bg-cream-dark/50 border border-charcoal/10 rounded-xl pl-10 pr-12 py-2.5 text-xs text-charcoal placeholder-charcoal/40 focus:outline-none focus:border-merah-jcc focus:ring-1 focus:ring-merah-jcc transition-all" />
                                 <button type="button" onclick="togglePass('pw-baru','pw-baru-eye')"
                                     class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-charcoal/40 hover:text-merah-jcc transition-colors" title="Lihat password">
                                     <span class="material-symbols-outlined text-base" id="pw-baru-eye">visibility</span>
                                 </button>
                             </div>
-                            @error('password_baru')<p class="mt-1 text-[11px] font-bold text-red-600">{{ $message }}</p>@enderror
+                            @error('password_baru', 'password')<p class="mt-1 text-[11px] font-bold text-red-600">{{ $message }}</p>@enderror
                         </div>
 
                         <div>
                             <label class="block text-[10px] font-bold uppercase tracking-widest text-secondary mb-1.5">Konfirmasi Password Baru</label>
                             <div class="relative">
                                 <span class="material-symbols-outlined text-charcoal/40 text-base absolute left-3.5 top-1/2 -translate-y-1/2">verified_user</span>
-                                <input type="password" id="pw-konfirmasi" name="password_baru_confirmation" placeholder="Ulangi password baru"
+                                <input type="password" id="pw-konfirmasi" name="password_baru_confirmation" autocomplete="new-password" required placeholder="Ulangi password baru"
                                     class="w-full bg-cream-dark/50 border border-charcoal/10 rounded-xl pl-10 pr-12 py-2.5 text-xs text-charcoal placeholder-charcoal/40 focus:outline-none focus:border-merah-jcc focus:ring-1 focus:ring-merah-jcc transition-all" />
                                 <button type="button" onclick="togglePass('pw-konfirmasi','pw-konfirmasi-eye')"
                                     class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-charcoal/40 hover:text-merah-jcc transition-colors" title="Lihat password">

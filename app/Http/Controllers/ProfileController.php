@@ -6,6 +6,7 @@ use App\Http\Requests\ProfileUpdateRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
 
@@ -33,8 +34,6 @@ class ProfileController extends Controller
             'username' => 'required|max:255|unique:user,username,' . $user->id_user . ',id_user',
             'email' => 'required|email|max:255|unique:user,email,' . $user->id_user . ',id_user',
             'website' => 'nullable|url|max:255',
-            'password_sekarang' => 'nullable|required_with:password_baru',
-            'password_baru' => 'nullable|min:8|confirmed',
         ]);
 
         $user->nama_user = $request->nama_user;
@@ -42,13 +41,6 @@ class ProfileController extends Controller
         $user->email = $request->email;
         $user->website = $request->website;
 
-        if ($request->filled('password_baru')) {
-            if (! Hash::check($request->password_sekarang, $user->password)) {
-                return back()->withErrors(['password_sekarang' => 'Password lama yang kamu masukkan salah.'])->withInput();
-            }
-            $user->password = Hash::make($request->password_baru);
-        }
-        
         // Email baru wajib diverifikasi ulang.
         $emailChanged = $user->isDirty('email');
         if ($emailChanged) {
@@ -65,6 +57,35 @@ class ProfileController extends Controller
         }
 
         return Redirect::route('profil')->with('success', 'Profil berhasil diperbarui.');
+    }
+
+    /**
+     * Ganti password dari kartu "Keamanan Akun" di halaman profil.
+     * Form-nya terpisah dari informasi profil, jadi divalidasi sendiri
+     * dan error-nya ditaruh di error bag "password".
+     */
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        $validated = $request->validateWithBag('password', [
+            'password_sekarang' => ['required', 'current_password'],
+            'password_baru' => ['required', 'string', 'min:8', 'confirmed', 'different:password_sekarang'],
+        ], [
+            'password_sekarang.required' => 'Masukkan password lama kamu.',
+            'password_sekarang.current_password' => 'Password lama yang kamu masukkan salah.',
+            'password_baru.required' => 'Masukkan password baru.',
+            'password_baru.min' => 'Password baru minimal 8 karakter.',
+            'password_baru.confirmed' => 'Konfirmasi password baru tidak cocok.',
+            'password_baru.different' => 'Password baru harus berbeda dari password lama.',
+        ]);
+
+        $request->user()->update([
+            'password' => Hash::make($validated['password_baru']),
+        ]);
+
+        // Sesi lama di-rotate agar ID sesi sebelum ganti password tidak bisa dipakai lagi.
+        $request->session()->regenerate();
+
+        return Redirect::to(route('profil').'#keamanan')->with('password_success', 'Password berhasil diperbarui.');
     }
 
     /**

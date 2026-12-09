@@ -43,6 +43,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('/dashboard/profil', [ProfileController::class, 'edit'])->name('profil');
     Route::post('/dashboard/profil', [ProfileController::class, 'update'])->name('profil.update');
+    Route::put('/dashboard/profil/password', [ProfileController::class, 'updatePassword'])->name('profil.password');
     Route::post('/dashboard/request-verification', [VerificationController::class, 'requestVerification'])->name('verification.request');
 
     // 2. Manajemen Ruangan & Barang (Admin JCC only; user cukup lewat alur booking)
