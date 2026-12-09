@@ -3,6 +3,7 @@
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\KaryaController;
+use App\Http\Controllers\KaryaStatistikController;
 use App\Http\Controllers\VerificationController;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
@@ -87,6 +88,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('/{id}', [KaryaController::class, 'update'])->name('karya.update');
         Route::delete('/{id}', [KaryaController::class, 'destroy'])->name('karya.destroy');
     });
+
+    // Statistik penayangan karya (kreator terverifikasi: miliknya; Admin JCC: semua)
+    Route::get('/dashboard/statistik-karya', KaryaStatistikController::class)->name('karya.statistik');
 
     // 6. Peminjaman (User)
     Route::post('/peminjaman/{id}/pay', [PeminjamanController::class, 'pay'])->middleware('payment.enabled')->name('peminjaman.pay');

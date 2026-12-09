@@ -16,10 +16,16 @@
                 </p>
             </div>
             
+            <div class="flex flex-wrap gap-2 shrink-0">
+            <a href="{{ route('karya.statistik') }}"
+                class="inline-flex items-center justify-center gap-2 border border-charcoal/10 bg-white text-charcoal px-5 py-2.5 rounded-full font-headline font-bold text-xs hover:border-merah-jcc hover:text-merah-jcc transition-all">
+                <span class="material-symbols-outlined text-sm">insights</span> Lihat Statistik
+            </a>
             <a href="{{ route('karya.create') }}"
                 class="inline-flex items-center justify-center gap-2 bg-merah-jcc text-broken-white px-5 py-2.5 rounded-full font-headline font-bold text-xs shadow-lg shadow-merah-jcc/25 hover:bg-rose-700 transition-all shrink-0">
                 <span class="material-symbols-outlined text-sm">add</span> Tambah Karya
             </a>
+            </div>
         </div>
 
         <!-- STATISTIK PENAYANGAN -->

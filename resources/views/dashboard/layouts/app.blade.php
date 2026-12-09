@@ -197,20 +197,20 @@
 
             @php
                 $userName = Auth::user()->nama_user ?? 'Pengguna';
-                
+
                 // 1. Check ADMIN role for the menus
                 $adminRole = Auth::user()->admin_role ?? 'none';
-                
+
                 // 2. Check USER role for the profile badge
                 $userRole = Auth::user()->user_role ?? 'user';
-                
+
                 $roleLabels = [
                     'komunitas' => 'Komunitas',
                     'tenant' => 'Tenant',
                     'talent' => 'Talent',
                     'user' => 'Pengguna Umum',
                 ];
-                
+
                 // If they are an admin, show their admin title. If not, show their user title.
                 if ($adminRole === 'admin_JCC') {
                     $roleLabel = 'Admin JCC';
@@ -305,7 +305,7 @@
 
                         <!-- Manajemen Pengguna (Dropdown) -->
                         <div x-data="{ openUser: {{ request()->is('dashboard/manajemen-pengguna*') || request()->is('dashboard/verifikasi-akun*') ? 'true' : 'false' }} }">
-                            <button @click="openUser = !openUser" 
+                            <button @click="openUser = !openUser"
                                 class="nav-link w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl transition-all {{ request()->is('dashboard/manajemen-pengguna*') || request()->is('dashboard/verifikasi-akun*') ? 'bg-merah-jcc text-broken-white shadow-lg shadow-merah-jcc/25' : 'text-charcoal/70 hover:bg-charcoal/5 hover:text-merah-jcc' }}">
                                 <div class="flex items-center gap-3">
                                     <span class="material-symbols-outlined text-lg" {!! request()->is('dashboard/manajemen-pengguna*') || request()->is('dashboard/verifikasi-akun*') ? 'style="font-variation-settings: \'FILL\' 1;"' : '' !!}>group</span>
@@ -324,14 +324,14 @@
                                 <a href="/dashboard/verifikasi-akun"
                                     class="flex items-center gap-2 px-3 py-2 rounded-xl transition-all text-[11px] {{ request()->is('dashboard/verifikasi-akun*') ? 'text-merah-jcc font-bold' : 'text-charcoal/60 hover:text-merah-jcc' }}">
                                     <span class="material-symbols-outlined text-[14px]">verified_user</span>
-                                    Verifikasi Akun
+                                    Verifikasi Akun Kreator
                                 </a>
                             </div>
                         </div>
 
                         <!-- Manajemen Booking (Dropdown) -->
                         <div x-data="{ open: {{ request()->is('dashboard/riwayat-booking*') || request()->is('dashboard/terima-pemesanan*') ? 'true' : 'false' }} }">
-                            <button @click="open = !open" 
+                            <button @click="open = !open"
                                 class="nav-link w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl transition-all {{ request()->is('dashboard/riwayat-booking*') || request()->is('dashboard/terima-pemesanan*') ? 'bg-merah-jcc text-broken-white shadow-lg shadow-merah-jcc/25' : 'text-charcoal/70 hover:bg-charcoal/5 hover:text-merah-jcc' }}">
                                 <div class="flex items-center gap-3">
                                     <span class="material-symbols-outlined text-lg" {!! request()->is('dashboard/riwayat-booking*') || request()->is('dashboard/terima-pemesanan*') ? 'style="font-variation-settings: \'FILL\' 1;"' : '' !!}>calendar_month</span>
@@ -355,14 +355,10 @@
                             </div>
                         </div>
 
-                        <!-- Manajemen Karya (Admin JCC View) -->
-                        <a href="/dashboard/manajemen-karya"
-                            class="nav-link flex items-center gap-3 px-4 py-3 rounded-2xl transition-all {{ request()->is('dashboard/manajemen-karya*') ? 'bg-merah-jcc text-broken-white shadow-lg shadow-merah-jcc/25' : 'text-charcoal/70 hover:bg-charcoal/5 hover:text-merah-jcc' }}">
-                            <span class="material-symbols-outlined text-lg" {!! request()->is('dashboard/manajemen-karya*') ? 'style="font-variation-settings: \'FILL\' 1;"' : '' !!}>palette</span>
-                            <span class="sidebar-label flex-1">Manajemen Karya</span>
-                        </a>
+                        <!-- Manajemen Karya (Dropdown, Admin JCC View) -->
+                        @include('dashboard.layouts.partials.menu-karya', ['labelDaftar' => 'Semua Karya'])
 
-                        
+
                     @elseif ($adminRole === 'admin_Disporabudpar')
                         <!-- Terima Pemesanan (JCC) -->
                         <a href="/dashboard/terima-pemesanan"
@@ -387,11 +383,7 @@
                         <!-- Manajemen Karya (CEA View) -->
                         @if (in_array(auth()->user()->user_role, ['talent', 'tenant', 'komunitas']))
                             @if (auth()->user()->verification_status === 'verified')
-                                <a href="/dashboard/manajemen-karya"
-                                    class="nav-link flex items-center gap-3 px-4 py-3 rounded-2xl transition-all {{ request()->is('dashboard/manajemen-karya*') ? 'bg-merah-jcc text-broken-white shadow-lg shadow-merah-jcc/25' : 'text-charcoal/70 hover:bg-charcoal/5 hover:text-merah-jcc' }}">
-                                    <span class="material-symbols-outlined text-lg" {!! request()->is('dashboard/manajemen-karya*') ? 'style="font-variation-settings: \'FILL\' 1;"' : '' !!}>palette</span>
-                                    <span class="sidebar-label flex-1">Manajemen Karya</span>
-                                </a>
+                                @include('dashboard.layouts.partials.menu-karya', ['labelDaftar' => 'Karya Saya'])
                             @else
                                 <!-- Locked state for unverified CEAs -->
                                 <div class="flex items-center gap-3 px-4 py-3 rounded-2xl text-charcoal/30 cursor-not-allowed" title="Akun Anda belum terverifikasi">
