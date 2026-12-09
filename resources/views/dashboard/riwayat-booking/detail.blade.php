@@ -72,12 +72,13 @@
         $grandTotal = $roomTotal + $itemsTotal;
 
         // Timeline step position based on status
+        // 1 = Permintaan Dikirim, 2 = Validasi Admin JCC, 3 = Dikonfirmasi
         $currentStep = match($booking->status_peminjaman) {
-            'pending'  => 2,
-            'approved' => 4,
-            'declined' => 2,
-            default    => 1,
+            'pending', 'declined' => 2,
+            'approved'            => 3,
+            default               => 1,
         };
+        $isDeclined = $booking->status_peminjaman === 'declined';
     @endphp
 
     <div class="max-w-6xl mx-auto space-y-6 md:space-y-8 pb-12 w-full">
@@ -117,44 +118,35 @@
             <h2 class="font-headline font-bold text-lg text-charcoal mb-6 md:mb-8">Status Persetujuan</h2>
 
             <div class="overflow-x-auto no-scrollbar -mx-4 px-4 md:mx-0 md:px-0">
-                <div class="min-w-[700px] relative flex justify-between items-start pb-4">
+                <div class="min-w-[520px] relative flex justify-between items-start pb-4">
 
-                    <!-- Background line -->
-                    <div class="absolute top-[15px] left-[12.5%] right-[12.5%] h-0.5 bg-charcoal/10 z-0"></div>
+                    <!-- Background line (dari titik 1 ke titik 3) -->
+                    <div class="absolute top-[15px] left-[16.67%] right-[16.67%] h-0.5 bg-charcoal/10 z-0"></div>
 
-                    <!-- Progress line: 0% / 33% / 66% / 100% based on step -->
-                    @php
-                        $progressPercent = match($currentStep) {
-                            1 => 0,
-                            2 => 33.33,
-                            3 => 66.66,
-                            4 => 100,
-                            default => 0,
-                        };
-                    @endphp
-                    <div class="absolute top-[15px] left-[12.5%] h-0.5 bg-merah-jcc z-0 transition-all duration-1000 shadow-[0_0_8px_rgba(220,38,38,0.5)]"
-                         style="width: {{ $progressPercent * 0.75 }}%"></div>
+                    <!-- Progress line: 0% / 50% / 100% dari panjang garis -->
+                    <div class="absolute top-[15px] left-[16.67%] h-0.5 bg-merah-jcc z-0 transition-all duration-1000 shadow-[0_0_8px_rgba(220,38,38,0.5)]"
+                         style="width: {{ ($currentStep - 1) / 2 * 66.66 }}%"></div>
 
                     <!-- Step 1: Permintaan Dikirim -->
-                    <div class="relative z-10 flex flex-col items-center text-center w-1/4 gap-3">
-                        <div class="w-8 h-8 rounded-full {{ $currentStep >= 1 ? 'bg-merah-jcc text-white' : 'bg-[#FBF9F6] border-2 border-charcoal/15' }} flex items-center justify-center shrink-0 shadow-md ring-4 ring-white">
-                            @if ($currentStep >= 1)
-                                <span class="material-symbols-outlined text-[16px]">check</span>
-                            @endif
+                    <div class="relative z-10 flex flex-col items-center text-center w-1/3 gap-3">
+                        <div class="w-8 h-8 rounded-full bg-merah-jcc text-white flex items-center justify-center shrink-0 shadow-md ring-4 ring-white">
+                            <span class="material-symbols-outlined text-[16px]">check</span>
                         </div>
                         <div class="px-2">
                             <h4 class="font-headline font-bold text-charcoal text-sm">Permintaan Dikirim</h4>
                             <span class="text-[9px] font-bold text-secondary/50 mt-1 block uppercase tracking-wide">
-                                {{ $booking->created_at->format('H:i A') }}
+                                {{ $booking->created_at->format('d M Y, H:i') }}
                             </span>
                         </div>
                     </div>
 
                     <!-- Step 2: Validasi Admin JCC -->
-                    <div class="relative z-10 flex flex-col items-center text-center w-1/4 gap-3">
+                    <div class="relative z-10 flex flex-col items-center text-center w-1/3 gap-3">
                         <div class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 shadow-md ring-4 ring-white
-                            {{ $currentStep > 2 ? 'bg-merah-jcc text-white' : ($currentStep === 2 ? 'bg-white border-2 border-merah-jcc' : 'bg-[#FBF9F6] border-2 border-charcoal/15') }}">
-                            @if ($currentStep > 2)
+                            {{ $isDeclined ? 'bg-red-600 text-white' : ($currentStep > 2 ? 'bg-merah-jcc text-white' : ($currentStep === 2 ? 'bg-white border-2 border-merah-jcc' : 'bg-[#FBF9F6] border-2 border-charcoal/15')) }}">
+                            @if ($isDeclined)
+                                <span class="material-symbols-outlined text-[16px]">close</span>
+                            @elseif ($currentStep > 2)
                                 <span class="material-symbols-outlined text-[16px]">check</span>
                             @elseif ($currentStep === 2)
                                 <span class="w-2.5 h-2.5 rounded-full bg-merah-jcc animate-pulse"></span>
@@ -162,42 +154,24 @@
                         </div>
                         <div class="px-2">
                             <h4 class="font-headline font-bold text-charcoal text-sm">Validasi Admin JCC</h4>
-                            <span class="text-[9px] font-bold {{ $currentStep === 2 ? 'text-amber-600' : 'text-secondary/50' }} mt-1 block uppercase tracking-wide">
-                                {{ $currentStep > 2 ? 'Selesai' : ($currentStep === 2 ? 'Sedang Diproses' : 'Menunggu') }}
+                            <span class="text-[9px] font-bold {{ $isDeclined ? 'text-red-600' : ($currentStep === 2 ? 'text-amber-600' : 'text-secondary/50') }} mt-1 block uppercase tracking-wide">
+                                {{ $isDeclined ? 'Ditolak' : ($currentStep > 2 ? 'Selesai' : 'Sedang Diproses') }}
                             </span>
                         </div>
                     </div>
 
-                    <!-- Step 3: Validasi Dispora -->
-                    <div class="relative z-10 flex flex-col items-center text-center w-1/4 gap-3">
+                    <!-- Step 3: Dikonfirmasi -->
+                    <div class="relative z-10 flex flex-col items-center text-center w-1/3 gap-3">
                         <div class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 shadow-md ring-4 ring-white
-                            {{ $currentStep > 3 ? 'bg-merah-jcc text-white' : ($currentStep === 3 ? 'bg-white border-2 border-merah-jcc' : 'bg-[#FBF9F6] border-2 border-charcoal/15') }}">
-                            @if ($currentStep > 3)
-                                <span class="material-symbols-outlined text-[16px]">check</span>
-                            @elseif ($currentStep === 3)
-                                <span class="w-2.5 h-2.5 rounded-full bg-merah-jcc animate-pulse"></span>
-                            @endif
-                        </div>
-                        <div class="px-2">
-                            <h4 class="font-headline font-bold text-charcoal text-sm">Validasi Dispora</h4>
-                            <span class="text-[9px] font-bold {{ $currentStep === 3 ? 'text-amber-600' : 'text-secondary/50' }} mt-1 block uppercase tracking-wide">
-                                {{ $currentStep > 3 ? 'Selesai' : ($currentStep === 3 ? 'Sedang Diproses' : 'Menunggu') }}
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- Step 4: Dikonfirmasi -->
-                    <div class="relative z-10 flex flex-col items-center text-center w-1/4 gap-3">
-                        <div class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 shadow-md ring-4 ring-white
-                            {{ $currentStep >= 4 ? 'bg-merah-jcc text-white' : 'bg-[#FBF9F6] border-2 border-charcoal/15' }}">
-                            @if ($currentStep >= 4)
+                            {{ $currentStep >= 3 ? 'bg-merah-jcc text-white' : 'bg-[#FBF9F6] border-2 border-charcoal/15' }}">
+                            @if ($currentStep >= 3)
                                 <span class="material-symbols-outlined text-[16px]">check</span>
                             @endif
                         </div>
                         <div class="px-2">
                             <h4 class="font-headline font-bold text-charcoal text-sm">Dikonfirmasi</h4>
                             <span class="text-[9px] font-bold text-secondary/50 mt-1 block uppercase tracking-wide">
-                                {{ $currentStep >= 4 ? 'Selesai' : 'Menunggu' }}
+                                {{ $currentStep >= 3 ? 'Selesai' : ($isDeclined ? '-' : 'Menunggu') }}
                             </span>
                         </div>
                     </div>
