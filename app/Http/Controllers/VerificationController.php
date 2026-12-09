@@ -9,18 +9,8 @@ use Illuminate\Support\Facades\Auth;
 
 class VerificationController extends Controller
 {
-    public function __construct()
-    {
-        // Allow the user to request verification
-        if (request()->routeIs('verification.request')) {
-            return; 
-        }
-
-        // Block non-admins from accessing everything else
-        if (!Auth::check() || Auth::user()->admin_role !== 'admin_JCC') {
-            abort(403, 'Hanya Admin JCC yang dapat mengakses halaman ini.');
-        }
-    }
+    // index/show/updateStatus dibatasi di routes/web.php (middleware admin:admin_JCC);
+    // requestVerification terbuka untuk semua user yang login.
     public function index()
     {
         // Only show CEA (talent, tenant, komunitas) who requested verification

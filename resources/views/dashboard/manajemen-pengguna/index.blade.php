@@ -20,6 +20,15 @@
             </a>
         </div>
 
+        @if (session('error'))
+            <div class="reveal revealed flex items-center gap-3 bg-red-500/10 border border-red-500/30 text-red-700 rounded-2xl px-5 py-3.5" role="alert">
+                <span class="material-symbols-outlined text-lg">error</span>
+                <p class="font-headline font-bold text-xs uppercase tracking-wider flex-1">{{ session('error') }}</p>
+                <button type="button" onclick="this.parentElement.remove()" class="text-red-700/60 hover:text-red-700 transition-colors" aria-label="Tutup">
+                    <span class="material-symbols-outlined text-base">close</span>
+                </button>
+            </div>
+        @endif
         @if (session('success'))
             <div id="flash"
                 class="reveal revealed flex items-center gap-3 bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 rounded-2xl px-5 py-3.5">

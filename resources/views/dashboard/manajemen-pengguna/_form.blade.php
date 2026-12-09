@@ -53,16 +53,20 @@
             </select>
         </div>
 
-        <!-- Admin Role (Only visible to Admin JCC) -->
-        @if(auth()->user()->admin_role === 'admin_JCC' && $editing)
+        <!-- Admin Role (Only visible to Admin JCC), saat tambah maupun edit -->
+        @if(auth()->user()->admin_role === 'admin_JCC')
+            @php $akunSendiri = $editing && $user && (int) $user->id_user === (int) auth()->id(); @endphp
             <div>
                 <label class="block text-[10px] font-bold uppercase tracking-widest text-merah-jcc mb-1.5">Akses Sistem (Admin Role)</label>
-                <select name="admin_role"
-                    class="w-full bg-merah-jcc/5 border border-merah-jcc/20 rounded-xl px-4 py-2.5 text-xs text-charcoal focus:outline-none focus:border-merah-jcc focus:ring-1 focus:ring-merah-jcc transition-all">
+                <select name="admin_role" {{ $akunSendiri ? 'disabled' : '' }}
+                    class="w-full bg-merah-jcc/5 border border-merah-jcc/20 rounded-xl px-4 py-2.5 text-xs text-charcoal focus:outline-none focus:border-merah-jcc focus:ring-1 focus:ring-merah-jcc transition-all disabled:opacity-60 disabled:cursor-not-allowed">
                     <option value="none" {{ $adminRole === 'none' ? 'selected' : '' }}>Bukan Admin (Akses Biasa)</option>
                     <option value="admin_JCC" {{ $adminRole === 'admin_JCC' ? 'selected' : '' }}>Admin JCC (Akses Penuh)</option>
                     <option value="admin_Disporabudpar" {{ $adminRole === 'admin_Disporabudpar' ? 'selected' : '' }}>Admin Disporabudpar (Review & Upload)</option>
                 </select>
+                @if ($akunSendiri)
+                    <p class="mt-1.5 text-[10px] text-secondary">Anda tidak dapat mengubah akses admin akun Anda sendiri.</p>
+                @endif
             </div>
         @else
             <!-- Empty div to keep the grid layout balanced if not admin -->

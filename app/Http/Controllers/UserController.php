@@ -9,13 +9,7 @@ use Illuminate\Support\Facades\Auth;
 
 class UserController extends Controller
 {
-    public function __construct()
-    {
-        // Only admins can access this controller
-        if (!Auth::check() || !in_array(Auth::user()->admin_role, ['admin_JCC', 'admin_Disporabudpar'])) {
-            abort(403, 'Akses ditolak.');
-        }
-    }
+    // Akses dibatasi di routes/web.php: middleware admin:admin_JCC.
 
     public function index()
     {
@@ -34,12 +28,15 @@ class UserController extends Controller
             'nama_user' => 'required|max:255',
             'username' => 'required|max:20|unique:user,username',
             'email' => 'required|email|max:100|unique:user,email',
-            'admin_role' => 'required|in:none,admin_JCC,admin_Disporabudpar',
+            'admin_role' => 'nullable|in:none,admin_JCC,admin_Disporabudpar',
             'user_role' => 'required|in:user,komunitas,talent,tenant',
             'website' => 'nullable|max:255',
             'password' => 'required|min:6',
         ]);
-        
+
+        // Tidak dipilih = pengguna biasa (bukan admin).
+        $data['admin_role'] = $data['admin_role'] ?? 'none';
+
         $data['password'] = Hash::make($data['password']);
         User::create($data);
         
@@ -94,7 +91,14 @@ class UserController extends Controller
 
     public function destroy($id)
     {
-        User::findOrFail($id)->delete();
+        $user = User::findOrFail($id);
+
+        // Admin tidak boleh menghapus akunnya sendiri (bisa kehilangan akses master).
+        if ((int) $user->id_user === (int) Auth::id()) {
+            return redirect('/dashboard/manajemen-pengguna')->with('error', 'Anda tidak dapat menghapus akun Anda sendiri.');
+        }
+
+        $user->delete();
         return redirect('/dashboard/manajemen-pengguna')->with('success', 'Pengguna berhasil dihapus.');
     }
 

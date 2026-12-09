@@ -44,8 +44,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/dashboard/profil', [ProfileController::class, 'update'])->name('profil.update');
     Route::post('/dashboard/request-verification', [VerificationController::class, 'requestVerification'])->name('verification.request');
 
-    // 2. Manajemen Ruangan & Barang
-    Route::prefix('dashboard')->group(function () {
+    // 2. Manajemen Ruangan & Barang (Admin JCC only; user cukup lewat alur booking)
+    Route::prefix('dashboard')->middleware('admin:admin_JCC')->group(function () {
         Route::get('/manajemen-ruangan',          [RuanganController::class, 'index'])  ->name('ruangan.index');
         Route::get('/manajemen-ruangan/tambah',   [RuanganController::class, 'create']) ->name('ruangan.create');
         Route::post('/manajemen-ruangan',         [RuanganController::class, 'store'])  ->name('ruangan.store');
@@ -61,19 +61,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('/manajemen-barang/{id_barang}',   [BarangController::class, 'destroy'])->name('barang.destroy');
     });
 
-    // 3. Manajemen Pengguna (Admin Only)
-    Route::prefix('dashboard/manajemen-pengguna')->group(function () {
+    // 3. Manajemen Pengguna (Admin JCC only)
+    Route::prefix('dashboard/manajemen-pengguna')->middleware('admin:admin_JCC')->group(function () {
         Route::get('/',          [UserController::class, 'index'])  ->name('manajemen-pengguna');
         Route::get('/tambah',    [UserController::class, 'create']) ->name('manajemen-pengguna.create');
         Route::post('/',         [UserController::class, 'store'])  ->name('manajemen-pengguna.store');
         Route::get('/edit/{id}', [UserController::class, 'edit'])   ->name('manajemen-pengguna.edit');
         Route::put('/{id}',      [UserController::class, 'update']) ->name('manajemen-pengguna.update');
         Route::delete('/{id}',   [UserController::class, 'destroy'])->name('manajemen-pengguna.destroy');
-        Route::post('/{id}/verify', [UserController::class, 'verify'])->name('manajemen-pengguna.verify');
     });
 
     // 4. Verifikasi Akun (Admin JCC Only)
-    Route::prefix('dashboard/verifikasi-akun')->group(function () {
+    Route::prefix('dashboard/verifikasi-akun')->middleware('admin:admin_JCC')->group(function () {
         Route::get('/', [VerificationController::class, 'index'])->name('verifikasi-akun.index');
         Route::get('/{id}', [VerificationController::class, 'show'])->name('verifikasi-akun.show');
         Route::put('/{id}', [VerificationController::class, 'updateStatus'])->name('verifikasi-akun.update');
