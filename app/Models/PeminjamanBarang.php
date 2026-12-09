@@ -3,11 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Model;
 
 class PeminjamanBarang extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $table = 'peminjaman_barang';
     protected $primaryKey = 'id_peminjaman_barang';
@@ -25,7 +26,7 @@ class PeminjamanBarang extends Model
 
     public function barang()
     {
-        return $this->belongsTo(Barang::class, 'barang_id_barang', 'id_barang');
+        return $this->belongsTo(Barang::class, 'barang_id_barang', 'id_barang')->withTrashed();
     }
 
     public function detailPeminjaman()

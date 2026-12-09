@@ -77,13 +77,8 @@ class BarangController extends Controller
 
     public function destroy($id_barang)
     {
-        $barang = Barang::findOrFail($id_barang);
-
-        if ($barang->gambar_barang) {
-            Storage::disk('public')->delete($barang->gambar_barang);
-        }
-        
-        $barang->delete();
+        // Soft delete: gambar tetap disimpan agar data bisa dipulihkan utuh.
+        Barang::findOrFail($id_barang)->delete();
 
         return redirect()->route('barang.index')
                          ->with('success', 'Barang berhasil dihapus');

@@ -140,15 +140,14 @@ class KaryaController extends Controller
     public function destroy($id)
     {
         $user = Auth::user();
-        $karya = Karya::with('media')->findOrFail($id);
+        $karya = Karya::findOrFail($id);
 
         if ((int) $karya->user_id_user !== (int) $user->id_user && ! $this->isAdminJcc($user)) {
             abort(403, 'Anda tidak memiliki izin untuk menghapus karya ini.');
         }
 
-        $paths = $karya->media->pluck('path')->push($karya->foto_karya)->filter()->unique()->all();
+        // Soft delete: galeri & file tetap disimpan agar karya bisa dipulihkan utuh.
         $karya->delete();
-        Storage::disk('public')->delete($paths);
 
         return redirect()->route('karya.index')->with('success', 'Karya berhasil dihapus!');
     }

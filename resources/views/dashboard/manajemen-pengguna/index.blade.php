@@ -106,8 +106,8 @@
                     <span class="material-symbols-outlined text-3xl">delete</span>
                 </div>
                 <h3 class="font-headline font-bold text-lg text-charcoal">Hapus Pengguna?</h3>
-                <p class="mt-1.5 text-sm text-secondary leading-relaxed">Akun <strong id="delete-name">ini</strong> beserta
-                    data terkait akan dihapus permanen.</p>
+                <p class="mt-1.5 text-sm text-secondary leading-relaxed">Akun <strong id="delete-name">ini</strong> akan dihapus: pengguna
+                    tidak bisa login lagi dan karyanya disembunyikan. Riwayat booking tetap tersimpan.</p>
             </div>
             <div class="grid grid-cols-2 gap-3 px-6 sm:px-8 pb-7 sm:pb-8">
                 <button type="button" id="delete-cancel"

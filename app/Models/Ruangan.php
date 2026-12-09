@@ -3,11 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Model;
 
 class Ruangan extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $table = 'ruangan';
 
@@ -33,5 +34,10 @@ class Ruangan extends Model
     public function scopeAktif($query)
     {
         return $query->where('is_active', true);
+    }
+
+    public function peminjaman()
+    {
+        return $this->hasMany(PeminjamanRuang::class, 'ruangan_id_ruangan', 'id_ruangan');
     }
 }

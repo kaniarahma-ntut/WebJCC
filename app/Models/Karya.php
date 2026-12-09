@@ -3,11 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Model;
 
 class Karya extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     /** Batas galeri: gambar per karya (video maksimal 1 lewat link_video). */
     public const MAX_GAMBAR = 5;

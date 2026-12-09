@@ -6,6 +6,7 @@ use App\Models\Ruangan;
 use App\Models\Barang;
 use App\Models\PeminjamanRuang;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
 
 class PeminjamanController extends Controller
@@ -40,7 +41,7 @@ class PeminjamanController extends Controller
     {
         // 1. Validate
         $validated = $request->validate([
-            'ruangan_id_ruangan' => 'required|exists:ruangan,id_ruangan',
+            'ruangan_id_ruangan' => ['required', Rule::exists('ruangan', 'id_ruangan')->withoutTrashed()->where('is_active', true)],
             'tanggal'            => 'required|date_format:Y-m-d',
             'nama_event'         => 'required|string|max:100',
             'status_event'       => 'required|in:public,private',
@@ -48,7 +49,7 @@ class PeminjamanController extends Controller
             'kapasitas'          => 'required|integer|min:1',
             'noHP_CP'            => 'required|string|max:15',
             'barang_ids'         => 'nullable|array',
-            'barang_ids.*'       => 'exists:barang,id_barang',
+            'barang_ids.*'       => [Rule::exists('barang', 'id_barang')->withoutTrashed()->where('is_active', true)],
             'file_pendukung'     => 'required|file|mimes:pdf,doc,docx|max:5120',
             // Khusus acara publik (tampil di /event).
             'poster_event'       => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',

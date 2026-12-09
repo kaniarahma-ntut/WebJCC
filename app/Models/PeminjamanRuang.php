@@ -3,11 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Model;
 
 class PeminjamanRuang extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $table = 'peminjaman_ruang';
     protected $primaryKey = 'id_peminjaman_ruangan';
@@ -85,13 +86,13 @@ class PeminjamanRuang extends Model
     // Relasi ke User (Siapa yang meminjam)
     public function user()
     {
-        return $this->belongsTo(User::class, 'user_id_user', 'id_user');
+        return $this->belongsTo(User::class, 'user_id_user', 'id_user')->withTrashed();
     }
 
     // Relasi ke Ruangan (Ruang apa yang dipinjam)
     public function ruangan()
     {
-        return $this->belongsTo(Ruangan::class, 'ruangan_id_ruangan', 'id_ruangan');
+        return $this->belongsTo(Ruangan::class, 'ruangan_id_ruangan', 'id_ruangan')->withTrashed();
     }
 
     // Relasi ke Detail Peminjaman Barang (Barang apa saja yang dipinjam untuk acara ini)

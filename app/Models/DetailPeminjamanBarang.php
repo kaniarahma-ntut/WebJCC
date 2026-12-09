@@ -20,12 +20,12 @@ class DetailPeminjamanBarang extends Model
     // Relasi ke Peminjaman Ruang (Induk Event)
     public function peminjamanRuang()
     {
-        return $this->belongsTo(PeminjamanRuang::class, 'id_peminjaman_ruangan', 'id_peminjaman_ruangan');
+        return $this->belongsTo(PeminjamanRuang::class, 'id_peminjaman_ruangan', 'id_peminjaman_ruangan')->withTrashed();
     }
 
     // Relasi ke Peminjaman Barang (Detail itemnya)
     public function peminjamanBarang()
     {
-        return $this->belongsTo(PeminjamanBarang::class, 'id_peminjaman_barang', 'id_peminjaman_barang');
+        return $this->belongsTo(PeminjamanBarang::class, 'id_peminjaman_barang', 'id_peminjaman_barang')->withTrashed();
     }
 }

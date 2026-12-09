@@ -110,11 +110,20 @@ class RuanganController extends Controller
     {
         $ruangan = Ruangan::findOrFail($id_ruangan);
 
-        // Hapus file gambar fisik dari storage jika ada
-        if ($ruangan->gambar_ruangan) {
-            Storage::disk('public')->delete($ruangan->gambar_ruangan);
+        // Ruangan yang masih punya booking aktif ke depan tidak boleh hilang
+        // dari bawah peminjamnya; cukup dinonaktifkan agar tidak bisa dipesan lagi.
+        $bookingAktif = $ruangan->peminjaman()
+            ->whereIn('status_peminjaman', ['pending', 'approved'])
+            ->where('end_time', '>', now())
+            ->count();
+
+        if ($bookingAktif > 0) {
+            return redirect()->route('ruangan.index')->with('error',
+                "Ruangan {$ruangan->nama_ruangan} masih punya {$bookingAktif} booking aktif yang belum lewat. "
+                . 'Nonaktifkan ruangan agar tidak bisa dipesan lagi, lalu hapus setelah semua acaranya selesai.');
         }
-        
+
+        // Soft delete: gambar & riwayat booking tetap tersimpan.
         $ruangan->delete();
 
         return redirect()->route('ruangan.index')

@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
@@ -39,7 +40,7 @@ class RegisteredUserController extends Controller
             'user_role' => ['required', 'in:user,komunitas,talent,tenant'],
             'subsektor_id_subsektor' => [
                 'nullable',
-                'exists:subsektor,id_subsektor',
+                Rule::exists('subsektor', 'id_subsektor')->withoutTrashed(),
                 function ($attribute, $value, $fail) use ($request) {
                     if (in_array($request->user_role, ['komunitas', 'talent', 'tenant']) && empty($value)) {
                         $fail('Subsektor wajib dipilih untuk role ini.');

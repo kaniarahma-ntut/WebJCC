@@ -128,7 +128,7 @@
                 </div>
                 <h3 class="font-headline font-bold text-lg text-charcoal">Hapus Barang?</h3>
                 <p class="mt-1.5 text-sm text-secondary leading-relaxed">Barang <strong id="delete-room-name">ini</strong>
-                akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.</p>
+                akan dihapus dari daftar dan tidak bisa dipinjam lagi. Riwayat peminjamannya tetap tersimpan.</p>
             </div>
             <div class="grid grid-cols-2 gap-3 px-6 sm:px-8 pb-7 sm:pb-8">
                 <button type="button" id="delete-cancel"

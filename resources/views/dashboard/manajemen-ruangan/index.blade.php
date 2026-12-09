@@ -21,6 +21,21 @@
             </a>
         </div>
 
+        @foreach ([
+            'success' => ['check_circle', 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700'],
+            'error'   => ['error', 'bg-red-500/10 border-red-500/30 text-red-700'],
+        ] as $key => [$ikon, $warna])
+            @if (session($key))
+                <div class="reveal revealed flex items-start gap-3 border rounded-2xl px-5 py-3.5 {{ $warna }}" role="alert">
+                    <span class="material-symbols-outlined text-lg">{{ $ikon }}</span>
+                    <p class="text-sm font-semibold flex-1">{{ session($key) }}</p>
+                    <button type="button" onclick="this.parentElement.remove()" class="opacity-60 hover:opacity-100 transition-opacity" aria-label="Tutup">
+                        <span class="material-symbols-outlined text-base">close</span>
+                    </button>
+                </div>
+            @endif
+        @endforeach
+
         <!-- SEARCH -->
         <div class="reveal reveal-delay-1 relative max-w-md">
             <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-charcoal/50 text-lg">search</span>
@@ -140,7 +155,7 @@
                 </div>
                 <h3 class="font-headline font-bold text-lg text-charcoal">Hapus Ruangan?</h3>
                 <p class="mt-1.5 text-sm text-secondary leading-relaxed">Ruangan <strong id="delete-room-name">ini</strong>
-                akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.</p>
+                akan dihapus dari daftar dan tidak bisa dipesan lagi. Riwayat booking-nya tetap tersimpan.</p>
             </div>
                 <div class="grid grid-cols-2 gap-3 px-6 sm:px-8 pb-7 sm:pb-8">
                     <button type="button" id="delete-cancel"

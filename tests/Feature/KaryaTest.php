@@ -404,7 +404,7 @@ class KaryaTest extends TestCase
 
     // ---------------------------------------------------------------- DELETE
 
-    public function test_owner_can_delete_and_file_is_removed(): void
+    public function test_owner_delete_is_soft_and_keeps_files(): void
     {
         $user = $this->kreator();
         Storage::disk('public')->put('karya/gambar/a.jpg', 'x');
@@ -412,8 +412,8 @@ class KaryaTest extends TestCase
 
         $this->actingAs($user)->delete(route('karya.destroy', $karya->id_karya))->assertRedirect(route('karya.index'));
 
-        $this->assertModelMissing($karya);
-        Storage::disk('public')->assertMissing('karya/gambar/a.jpg');
+        $this->assertSoftDeleted($karya);
+        Storage::disk('public')->assertExists('karya/gambar/a.jpg');
     }
 
     public function test_admin_jcc_can_delete_any_karya(): void
@@ -424,7 +424,7 @@ class KaryaTest extends TestCase
             ->delete(route('karya.destroy', $karya->id_karya))
             ->assertRedirect(route('karya.index'));
 
-        $this->assertModelMissing($karya);
+        $this->assertSoftDeleted($karya);
     }
 
     public function test_other_user_cannot_delete(): void
@@ -547,7 +547,7 @@ class KaryaTest extends TestCase
         $this->assertModelExists($target);
     }
 
-    public function test_destroy_removes_all_gallery_files(): void
+    public function test_destroy_keeps_gallery_so_karya_can_be_restored(): void
     {
         $user = $this->kreator();
         $karya = Karya::factory()->withImages(3)->create(['user_id_user' => $user->id_user]);
@@ -557,8 +557,11 @@ class KaryaTest extends TestCase
 
         $this->actingAs($user)->delete(route('karya.destroy', $karya->id_karya));
 
-        $this->assertSame(0, \App\Models\KaryaMedia::count());
-        $this->assertEmpty(Storage::disk('public')->allFiles());
+        $this->assertSame(3, \App\Models\KaryaMedia::count());
+        $this->assertCount(3, Storage::disk('public')->allFiles());
+
+        $karya->restore();
+        $this->assertCount(3, $karya->fresh()->media);
     }
 
     public static function videoLinks(): array

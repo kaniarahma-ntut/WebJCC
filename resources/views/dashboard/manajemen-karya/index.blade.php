@@ -184,7 +184,7 @@
                     <span class="material-symbols-outlined text-3xl">delete</span>
                 </div>
                 <h3 class="font-headline font-bold text-lg text-charcoal">Hapus Karya?</h3>
-                <p class="mt-1.5 text-sm text-secondary leading-relaxed">Karya <strong id="delete-karya-name">ini</strong> akan dihapus permanen.</p>
+                <p class="mt-1.5 text-sm text-secondary leading-relaxed">Karya <strong id="delete-karya-name">ini</strong> akan dihapus dan tidak tampil lagi di publik.</p>
             </div>
             <div class="grid grid-cols-2 gap-3 px-6 sm:px-8 pb-7 sm:pb-8">
                 <button type="button" id="delete-cancel" class="py-3 rounded-2xl font-headline font-bold text-xs uppercase tracking-wider border border-charcoal/10 text-charcoal/60 hover:bg-charcoal/5 transition-colors">Batal</button>
